@@ -1,0 +1,34 @@
+{
+  "name": "diagramtff",
+  "version": "0.1.0",
+  "description": "Mermaid-compatible diagrams, drawn by a font: check and render to font text or HTML",
+  "private": true,
+  "license": "MIT AND OFL-1.1",
+  "author": { "name": "8bu.dev", "url": "https://8bu.dev" },
+  "homepage": "https://8bu.dev",
+  "type": "module",
+  "bin": { "diagramtff": "cli.js" },
+  "exports": { ".": "./dsl.js" },
+  "files": [
+    "cli.js",
+    "dsl.js",
+    "build/erDiagram.woff2",
+    "build/erDiagram-lr.woff2",
+    "build/flowchart.woff2",
+    "build/flowchart-bt.woff2",
+    "build/flowchart-lr.woff2",
+    "build/flowchart-rl.woff2",
+    "build/sequenceDiagram.woff2",
+    "build/stateDiagram.woff2",
+    "build/stateDiagram-bt.woff2",
+    "build/stateDiagram-lr.woff2",
+    "build/stateDiagram-rl.woff2",
+    "build/classDiagram.woff2",
+    "assets/OFL.txt"
+  ],
+  "scripts": {
+    "prepack": "uv run build.py",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22.3" }
+}

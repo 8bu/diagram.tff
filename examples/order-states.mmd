@@ -1,0 +1,16 @@
+%% Order life cycle: states and retries
+%% An order from cart to delivery, with a retry loop and a cancel
+stateDiagram-v2
+  [*] --> Cart
+  Cart --> Cart : add
+  Cart --> Paying : checkout
+  Paying --> Failed : declined
+  Failed --> Paying : retry
+  Paying --> Paid : ok
+  Paid --> Shipped : ship
+  Failed --> Canceled : give up
+  Shipped --> [*]
+  Canceled --> [*]
+  state "Waiting for bank" as Paying
+  class Paid,Shipped success
+  class Failed,Canceled danger

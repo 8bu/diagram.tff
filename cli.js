@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+// diagramtff: check and render Mermaid files. To render is to print the string the font draws.
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { text } from "node:stream/consumers";
+import { parseArgs } from "node:util";
+
+import { compile, css, FILES, LINE_BREAK } from "./dsl.js";
+
+const USAGE = `usage: diagramtff render FILE|- [-o FILE] [--html]
+                             print the text (font name on stderr), or a page with the font
+       diagramtff check FILE|-      print nothing, or the line that is wrong`;
+
+function fail(message, status = 1) {
+  console.error(message);
+  process.exit(status);
+}
+
+// A page the font itself draws: the string as text, and the font inside.
+function page({ font, text }) {
+  const file = join(import.meta.dirname, "build", FILES[font]);
+  let data;
+  try {
+    data = readFileSync(file, "base64");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    throw new Error(`${file} is missing: build the fonts with \`uv run build.py\``);
+  }
+  const style = css(font, `data:font/woff2;base64,${data}`);
+  return `<!doctype html>
+<meta charset="utf-8">
+<title>diagram</title>
+<style>
+${style}body { margin: 20px; background: #fff; }
+pre { margin: 0; }
+</style>
+<pre class="${/class="([^"]+)"/.exec(style)[1]}">${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</pre>
+`;
+}
+
+let args;
+try {
+  args = parseArgs({
+    allowPositionals: true,
+    options: { output: { type: "string", short: "o" }, html: { type: "boolean" }, help: { type: "boolean", short: "h" } },
+  });
+} catch (error) {
+  fail(`diagramtff: ${error.message}\n${USAGE}`, 2);
+}
+const { values: { output, html, help }, positionals: [command, file, ...extra] } = args;
+if (help) {
+  console.log(USAGE);
+  process.exit();
+}
+if (!["render", "check"].includes(command) || file === undefined || extra.length ||
+    (command !== "render" && (output !== undefined || html))) {
+  fail(USAGE, 2);
+}
+
+let source;
+try {
+  source = file === "-" ? await text(process.stdin) : readFileSync(file, "utf8");
+} catch (error) {
+  fail(`diagramtff: ${error.message}`);
+}
+
+let compiled;
+try {
+  compiled = compile(source);
+} catch (error) {
+  if (!error.line) throw error;
+  const line = source.split(LINE_BREAK)[error.line - 1] ?? "";
+  fail(`${file === "-" ? "<stdin>" : file}: ${error.message}\n  ${error.line} | ${line}`);
+}
+
+if (command === "render") {
+  try {
+    const written = html ? page(compiled) : `${compiled.text}\n`;
+    if (output === undefined) process.stdout.write(written);
+    else writeFileSync(output, written);
+  } catch (error) {
+    fail(`diagramtff: ${error.message}`);
+  }
+  if (!html) console.error(compiled.font);
+}

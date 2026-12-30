@@ -1,0 +1,1 @@
+As[Start]B[Add to cart|0-->A]Cd[Paid?|0-->B]D[Ship order|0-->C:yes]Es[Retry payment|0-->C:no]MF[Send receipt|0-->C:yes]Gs[Done|3-->D|4-->E:later|5-->F];

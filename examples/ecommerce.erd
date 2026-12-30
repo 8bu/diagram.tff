@@ -1,0 +1,1 @@
+A[customers|*id:uuid|email:text|name:text]Bc[orders|*id:uuid|customer_id:uuid>A1?=places|status:text|created_at:timestamp]Cb[products|*id:uuid|name:text|price:numeric]De[payments|*id:uuid|order_id:uuid>B1&=paid by|amount:numeric|status:text]Ed[order_items|*id:uuid|order_id:uuid>B1+=contains|product_id:uuid>C1~=is in|qty:int];

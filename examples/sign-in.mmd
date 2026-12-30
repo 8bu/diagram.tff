@@ -1,0 +1,13 @@
+%% Sign in: password, then a second factor
+%% A session check, then password and code, with a lock-out
+flowchart TD
+  open([Open the app]) --> session{Session valid?}
+  session -->|yes| home([Home])
+  session -->|no| form[Enter password]
+  form --> ok{Correct?}
+  ok -->|no| locked(Lock after 5):::warning
+  ok -->|yes| code{Code matches?}
+  code -->|yes| home
+  code -->|no| locked
+
+  classDef warning fill:#fef3c7

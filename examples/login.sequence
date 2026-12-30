@@ -1,0 +1,1 @@
+#;A->>B:Email and password;B->>C:POST /login;C->>D:Find the user;D-->>C:User row;C->>C:Check the hash;^C:bcrypt, cost 12;{alt AC:[password matches];C-->>B:200 and a token;B-->>A:Signed in;{{loop BC:[every 15 minutes];B->>C:Refresh token;C-->>B:New token;}};|:[wrong password];C-xB:401 Unauthorized;B-->>A:Try again;};>D:audit log;^BC:TLS only;@User;=Web app;=Auth API;=Database;.

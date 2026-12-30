@@ -1,0 +1,27 @@
+%% University: every cardinality and dashed lines
+%% Departments, teachers, courses and students
+erDiagram
+  departments["Department"] {
+    uuid id   PK
+    text name UK
+  }
+  teachers["Teacher"] {
+    uuid id            PK
+    uuid department_id FK
+    text name
+  }
+  courses["Course"] {
+    uuid id         PK
+    uuid teacher_id FK
+    text title
+  }
+  students["Student"] {
+    uuid id         PK
+    uuid teacher_id FK
+    text name
+  }
+
+  departments ||--|{ teachers : employs
+  teachers    |o--o{ courses  : teaches
+  teachers    |o..o{ students : mentors
+  students    }o--o{ courses  : takes

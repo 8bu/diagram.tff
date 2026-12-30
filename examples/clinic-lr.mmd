@@ -1,0 +1,28 @@
+%% Clinic: left to right
+%% Patients, doctors, appointments and prescriptions, left to right
+erDiagram
+  direction LR
+  patients["Patient"] {
+    uuid id        PK
+    text full_name
+  }
+  doctors["Doctor"] {
+    uuid id        PK
+    text full_name
+    text specialty
+  }
+  appointments["Appointment"] {
+    uuid      id         PK
+    uuid      patient_id FK
+    uuid      doctor_id  FK
+    timestamp starts_at
+  }
+  prescriptions["Prescription"] {
+    uuid id             PK
+    uuid appointment_id FK
+    text notes
+  }
+
+  patients     ||--o{ appointments  : books
+  doctors      ||..o{ appointments  : accepts
+  appointments ||--o| prescriptions : "results in"

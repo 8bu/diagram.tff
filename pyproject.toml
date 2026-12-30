@@ -1,0 +1,24 @@
+[project]
+name = "diagram-tff"
+version = "0.1.0"
+description = "Mermaid-compatible diagrams, drawn by a font"
+requires-python = ">=3.11,<3.14"
+license = "MIT AND OFL-1.1"
+authors = [{ name = "8bu.dev" }]
+dependencies = ["fonttools[woff]>=4.50", "uharfbuzz>=0.40"]
+
+[project.urls]
+Homepage = "https://8bu.dev"
+
+[dependency-groups]
+dev = [
+    "playwright==1.66.1",
+    "pytest>=8",
+    "pytest-xdist>=3.9.0",
+]
+
+[tool.pytest.ini_options]
+addopts = "-n auto"  # the flowchart layouts and the browser tests take minutes on one core
+
+[tool.uv]
+package = false

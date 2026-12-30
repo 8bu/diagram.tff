@@ -1,0 +1,12 @@
+%% Checkout: pay, ship or retry
+%% A cart to a paid order, with a retry loop for failed payments
+flowchart TD
+  start([Start]) --> cart[Add to cart] --> paid{Paid?}
+  paid -->|yes| ship[Ship order]
+  paid -- no --> retry([Retry payment])
+  paid -->|yes| receipt[Send receipt]:::violet
+  ship --> done([Done])
+  receipt --> done
+  retry -->|later| done
+
+  classDef violet fill:#ede9fe,stroke:#7c3aed

@@ -1,0 +1,29 @@
+%% Shapes: inheritance and interfaces
+%% An interface, an abstract class and the classes that build on them
+classDiagram
+  class Drawable {
+    <<interface>>
+    +draw(canvas) void
+  }
+  class Shape {
+    <<abstract>>
+    #String name
+    +area() float
+  }
+  class Circle {
+    +float radius
+    +area() float
+  }
+  class Polygon {
+    +int sides
+    +area() float
+  }
+  class Canvas:::success {
+    -List~Shape~ shapes
+    +add(shape) void
+    +render() void
+  }
+  Drawable <|.. Shape
+  Shape <|-- Circle
+  Shape <|-- Polygon
+  Canvas "1" o-- "*" Shape : holds
