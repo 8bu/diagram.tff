@@ -1,16 +1,21 @@
 # Contributing
 
-## Set up and check
+## Development
 
-You need [uv](https://docs.astral.sh/uv/) and Node 22.3 or later.
+You need [uv](https://docs.astral.sh/uv/) (it can install Python 3.13) and Node 22.3 or later.
 
 ```sh
-uv run playwright install chromium webkit    # once
-uv run -m fontc.build
-uv run pytest -q
+git clone https://github.com/8bu/diagram.tff.git
+cd diagram.tff
+uv run playwright install chromium webkit    # once, for the tests
+uv run -m fontc.build     # all fonts, demo pages and the playground, in build/; about 2 minutes
+uv run pytest -q          # also runs the Node tests
+python3 -m http.server -d build --bind 127.0.0.1 8765    # the playground, at http://localhost:8765/
 ```
 
-Run the check before you send a change. The tests read the built fonts, so build again after a change to the Python files.
+Run the tests before you send a change. They read the built fonts, so build again after a change to the Python files. After a change to the playground page or `src/dsl.js` only, `uv run -m web.playground` rebuilds the page.
+
+`build/` holds, for each font, a `.ttf`, a `.woff2` and a demo page with the font inside and no JavaScript (`erDiagram.html`, `flowchart.html`, `sequenceDiagram.html`, `stateDiagram.html` and the others). `index.html` is the playground, which runs `dsl.js` and its interface scripts.
 
 ## Where things are
 
@@ -29,7 +34,7 @@ Run the check before you send a change. The tests read the built fonts, so build
 | `tests/` | Python and Node tests |
 | `examples/` | example sources, also the playground gallery |
 | `scripts/vendor-ui.sh` | writes `web/vendor/basecoat/` |
-| `scripts/publish.sh` | publishes a release: files and CDN ref |
+| `scripts/publish.sh` | publishes a release: files, CDN ref and npm package |
 
 ## Rules
 

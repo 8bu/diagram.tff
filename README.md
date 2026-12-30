@@ -20,16 +20,7 @@ Both pictures below are text in a web page, drawn by these fonts:
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/) (it can install Python 3.13) and Node 22.3 or later.
-
-```sh
-git clone https://github.com/8bu/diagram.tff.git
-cd diagram.tff
-uv run -m fontc.build   # builds the fonts and the playground in build/; about 2 minutes
-python3 -m http.server -d build --bind 127.0.0.1 8765
-```
-
-Open <http://localhost:8765/>. Then:
+Open the [playground](https://8bu.dev/diagram.tff/). Then:
 
 1. Write Mermaid in the editor.
 2. Press **Copy text** to copy the string.
@@ -51,15 +42,15 @@ Change the `font-size` to scale the diagram. Keep the other declarations.
 
 Paste the string as it is. It holds non-breaking spaces and, with `word-break: keep-all`, lets WebKit measure the whole line. It holds line breaks, which give the element the height of the diagram, and some strings hold zero-width spaces (U+200B), which the browser needs to shape them completely. Escape `&` and `<` when you write it into HTML by hand.
 
-Without the playground, one command writes a page with the diagram and its font inside:
+Or use the command line (Node 22.3 or later), which writes a page with the diagram and its font inside:
 
 ```sh
-node src/cli.js render examples/sign-in.mmd --html -o sign-in.html
+npx diagram.tff render diagram.mmd --html -o diagram.html
 ```
 
 ## Diagram types
 
-| First line | Font file in `build/` | CSS class | WOFF2 size |
+| First line | Font file | CSS class | WOFF2 size |
 |---|---|---|---|
 | `erDiagram` | `erDiagram.woff2` | `diagram-er` | 444 KB |
 | `erDiagram` with `direction LR` | `erDiagram-lr.woff2` | `diagram-er-lr` | 410 KB |
@@ -256,39 +247,28 @@ The text of a diagram is monospace (JetBrains Mono). The layout is simpler than 
 
 ## Command line
 
-`src/cli.js` needs Node 22.3 or later, no browser and no npm packages.
+`npx diagram.tff` needs Node 22.3 or later, no browser and no other packages. The npm package holds the compiler and the WOFF2 fonts.
 
 ```sh
-node src/cli.js check examples/ecommerce.mmd                    # silent, or the line that is wrong
-node src/cli.js render examples/ecommerce.mmd                   # the string on stdout, the font name on stderr
-node src/cli.js render examples/ecommerce.mmd -o shop.txt       # the string in a file
-node src/cli.js render examples/ecommerce.mmd --html -o shop.html   # a page with the font inside
-echo 'flowchart LR; a --> b' | tr ';' '\n' | node src/cli.js render -   # from stdin
+npx diagram.tff check shop.mmd                      # silent, or the line that is wrong
+npx diagram.tff render shop.mmd                     # the string on stdout, the font name on stderr
+npx diagram.tff render shop.mmd -o shop.txt         # the string in a file
+npx diagram.tff render shop.mmd --html -o shop.html   # a page with the font inside
+printf 'flowchart LR\n a --> b\n' | npx diagram.tff render -   # from stdin
 ```
 
-`--html` reads the font from `build/`, so build first. A source error exits with status 1, wrong usage with status 2.
+A source error exits with status 1, wrong usage with status 2.
 
-In JavaScript, `src/dsl.js` is an ES module without dependencies:
+In JavaScript, after `npm install diagram.tff`, the compiler is an ES module without dependencies:
 
 ```js
-import { compile, css } from "./src/dsl.js";
+import { compile, css } from "diagram.tff";
 
 const { font, text } = compile("erDiagram\n  users ||--o{ posts : writes");
 const style = css(font, "erDiagram.woff2");  // the @font-face and the class
 ```
 
 `compile` throws an `Error` with a `line` property when the source is outside the subset.
-
-## Build from source
-
-```sh
-uv run -m fontc.build                # all fonts, demo pages and the playground, in build/
-uv run -m web.playground              # only the playground, after a change to the page or src/dsl.js
-uv run playwright install chromium webkit    # once, for the tests
-uv run pytest -q                      # after a build; also runs the Node tests
-```
-
-`build/` holds, for each font, a `.ttf`, a `.woff2` and a demo page with the font inside and no JavaScript (`erDiagram.html`, `flowchart.html`, `sequenceDiagram.html`, `stateDiagram.html` and the others). `index.html` is the playground, which runs `dsl.js` and its interface scripts.
 
 ## How it works
 
@@ -304,13 +284,13 @@ Flowcharts, entity relationship, class, sequence and state diagrams work. [ROADM
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) to build from source and send a change. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Releases
 
 1. On each push to `main`, [release-please](https://github.com/googleapis/release-please-action) keeps a release pull request with the next version and the changelog. The repository setting "Allow GitHub Actions to create and approve pull requests" must be on.
 2. Merging it creates the tag `vX.Y.Z` and the GitHub Release. CI builds nothing.
-3. The maintainer then runs `scripts/publish.sh` to see the plan and `scripts/publish.sh --yes` to carry it out. It builds and tests the tag, uploads the fonts, `dsl.js` and licences to the release, and pushes the tag `dist-vX.Y.Z` with `dist/` for jsDelivr.
+3. The maintainer then runs `scripts/publish.sh` to see the plan and `scripts/publish.sh --yes` to carry it out. It builds and tests the tag, uploads the fonts, `dsl.js` and licences to the release, pushes the tag `dist-vX.Y.Z` with `dist/` for jsDelivr, and publishes the npm package (log in with `npm login` first).
 
 A published font is at `https://cdn.jsdelivr.net/gh/8bu/diagram.tff@dist-vX.Y.Z/dist/flowchart.woff2`. After step 3, run `uv run -m web.playground`: **CSS** in the playground then points there, for as long as the compiler and the fonts are those of that release.
 

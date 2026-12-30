@@ -10,7 +10,7 @@ import { compile } from "../src/dsl.js";
 
 const root = join(import.meta.dirname, "..");
 const read = name => readFileSync(join(root, name), "utf8");
-const folder = mkdtempSync(join(tmpdir(), "diagramtff-"));
+const folder = mkdtempSync(join(tmpdir(), "diagram.tff-"));
 after(() => rmSync(folder, { recursive: true }));
 
 const run = (args, input) => spawnSync(process.execPath, [join(root, "src", "cli.js"), ...args],
