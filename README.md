@@ -27,6 +27,8 @@ Open the [playground](https://8bu.dev/diagram.tff/). Then:
 3. Press **Font** to download the font file it needs, and **CSS** to copy the style.
 4. Paste the string into an element with the class from that CSS.
 
+The playground at 8bu.dev counts visits, copies, font downloads and example picks with PostHog, by diagram type. Your source and the compiled string are not sent.
+
 For a flowchart, the CSS and the element are:
 
 ```html

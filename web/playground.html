@@ -272,6 +272,27 @@ textarea:focus ~ #hint { opacity: 1; }
   </div>
 </dialog>
 <!--examples-->
+<script>
+// PostHog counts the use of the deployed playground, and of no copy of it. It gets events and the
+// diagram type, never the source or the compiled text. The loader is PostHog's own snippet.
+if (location.hostname === "8bu.dev") {
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="gu mu yu bu ku init Vu Gu zu Uu Ku el Wu Yu ju rh oh ah uh hh dh capture getExtension Zu fu gh calculateEventProperties ph register register_once register_for_session unregister unregister_for_session Hu mh getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync wh identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset kh shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty yh ih createPersonProfile setInternalOrTestUser bh Su xu opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing th debug il Os getPageViewId captureTraceFeedback captureTraceMetric Du".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init("phc_C6MbA9s6dxLRa4JdA2o8DG7srK5bRLabWchwp4xdXdfK", {
+    api_host: "https://us.i.posthog.com",
+    autocapture: false,
+    capture_pageview: false,  // sent below, once the diagram's type is known
+    capture_pageleave: false,
+    capture_dead_clicks: false,
+    capture_heatmaps: false,
+    capture_exceptions: false,
+    capture_performance: false,
+    disable_session_recording: true,
+    disable_surveys: true,
+    person_profiles: "identified_only",
+    before_send: event => event && { ...event, properties: { ...event.properties, site: "diagram.tff" } },
+  });
+}
+</script>
 <script type="module">
 import { compile, css, FILES, INK } from "./dsl.js";
 import { highlight } from "./highlight.js";
@@ -287,6 +308,8 @@ const FONTS = /*fonts*/;
 // Font sizes in px. BASE is the zoom shown as 100 %.
 const BASE = 64, MIN_SIZE = 4, MAX_SIZE = 320, MAX_FIT = 192;
 const PADDING = 20;  // CSS px around the diagram
+// `window.posthog` exists only on the deployed page.
+const track = (event, font) => window.posthog?.capture(event, { diagram: font.split(" ")[0] });
 // WebKit (Safari, every iOS browser) drops the fonts' GPOS y offsets in DOM text,
 // but not in canvas text: there the diagram is drawn on a canvas in the sheet.
 const canvas = navigator.vendor === "Apple Computer, Inc."
@@ -661,9 +684,10 @@ const COPY = "M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3", DONE = "M3 8.500 6.5
 for (const glyph of document.querySelectorAll(".glyph")) glyph.setAttribute("d", COPY);
 
 // Copy what `value` returns on a click; the button's icon says how it went.
-function copies(button, value) {
+function copies(button, value, event) {
   const glyph = button.querySelector(".glyph");
   button.addEventListener("click", async () => {
+    const font = family;  // the one copied, if the source changes meanwhile
     // navigator.clipboard exists only on HTTPS and localhost, not on a LAN address.
     let copied = true;
     if (navigator.clipboard) {
@@ -676,13 +700,15 @@ function copies(button, value) {
       holder.remove();
     }
     glyph.setAttribute("d", copied ? DONE : FAILED);
+    if (copied) track(event, font);
     setTimeout(() => glyph.setAttribute("d", COPY), 1500);
   });
 }
-copies(copy, () => text);
+copies(copy, () => text, "copy_text");
 // The URL of the published fonts, filled in by playground.py; none while this checkout's are not published.
 const CDN = /*cdn*/;
-copies(style, () => css(family, CDN + FILES[family]));
+copies(style, () => css(family, CDN + FILES[family]), "copy_css");
+$("download").addEventListener("click", () => track("download_font", family));
 
 collapse.addEventListener("click", () => {
   const shown = !document.body.classList.toggle("collapsed");
@@ -865,7 +891,7 @@ function load(name) {
   scrollMarks();
   manual = false;
   clearTimeout(timer);
-  render();
+  return render();
 }
 
 pick.addEventListener("click", () => {
@@ -892,6 +918,7 @@ cards.addEventListener("click", event => {
   if (!card) return;
   gallery.close();
   load(card.dataset.example);
+  track("pick_example", compile(examples[card.dataset.example].source).font);
 });
 query.addEventListener("input", filter);
 query.addEventListener("keydown", event => {
@@ -923,5 +950,5 @@ $("kinds").addEventListener("click", filter);
 $("kinds").addEventListener("keydown", event => {
   if (event.target.role === "tab") filter();
 });
-load("ecommerce");
+load("ecommerce").then(() => track("$pageview", family));
 </script>
