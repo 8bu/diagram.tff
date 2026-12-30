@@ -229,6 +229,34 @@ sequenceDiagram
 
 Text can use printable ASCII except `;` and `#`, and Vietnamese letters.
 
+## Pan and zoom viewer
+
+`src/viewer.js` puts a diagram into a bordered box of fixed height that pans and zooms. It is one ES module without dependencies, and works in every engine: it keeps the page text in Chromium and Firefox and draws on a canvas in WebKit. Copy the file next to your page (it is also `diagram.tff/viewer.js` in the npm package, and in `dist/` on the CDN from the next release), keep the font and CSS of the diagram, and add:
+
+```html
+<pre class="diagram-flow" aria-label="Checkout">the copied string</pre>
+<script type="module">
+import { viewer } from "./viewer.js";
+for (const pre of document.querySelectorAll('pre[class^="diagram-"]')) viewer(pre);
+</script>
+```
+
+- The diagram starts fitted to the width of the box, at most at the font size of the `<pre>`, which counts as 100 %.
+- Drag or scroll to pan. Pinch, or turn the wheel with Ctrl or Cmd, to zoom. A plain wheel scrolls the box, and the page at its ends.
+- The buttons zoom out, show the zoom (press for 100 %), zoom in and fit to width. With the focus in the box, the arrow keys scroll, `+` and `-` zoom and `0` fits.
+
+Set the look with CSS variables on the box or an ancestor:
+
+```css
+.diagram-viewer { --viewer-height: 32rem; --viewer-border: #d5dae3; --viewer-radius: 8px; }
+```
+
+Also `--viewer-background`, `--viewer-color` and `--viewer-button` (the buttons' text and background) and `--viewer-focus`. The lines of a diagram have their own colours, so keep the background light.
+
+A copy-code script on your page must skip the diagram `<pre>` elements (`pre[class^="diagram-"]`): a button or other markup that it adds inside one breaks the diagram.
+
+`viewer(pre)` resolves to `{ element, refresh }`. Call `refresh()` after your page changes the diagram's CSS `color`, for example with a theme switch: the canvas does not follow by itself. To change the text, call `viewer` on a new `<pre>`.
+
 ## Browser support
 
 Measured with the bundled examples, as text in a page:
@@ -241,11 +269,11 @@ Measured with the bundled examples, as text in a page:
 
 WebKit ignores the vertical positions that a font gives to glyphs (GPOS y offsets) when it paints page text, so the rows of a diagram collapse into one. It applies them to canvas text. No CSS changes this, and the fonts depend on those positions. It was seen in a WebKit 27.2 window on macOS 26.5.2, also with a test font of one positioning rule. Playwright's WebKit and offscreen snapshots of the system WebKit draw page text correctly, so they do not show the problem. Test in a real window.
 
-The playground already draws on a canvas in Safari. On your own page, keep the font, the CSS and the `<pre>`, and use [docs/webkit-canvas.js](docs/webkit-canvas.js). Its `drawInWebKit` replaces a diagram with a canvas in WebKit, and does nothing in other engines. Copy the file next to your page and add:
+The playground already draws on a canvas in Safari. On your own page, keep the font, the CSS and the `<pre>`, and use [the viewer](#pan-and-zoom-viewer), which also does this. For the canvas alone, without the box:
 
 ```html
 <script type="module">
-import { drawInWebKit } from "./webkit-canvas.js";
+import { drawInWebKit } from "./viewer.js";
 for (const pre of document.querySelectorAll('pre[class^="diagram-"]')) drawInWebKit(pre);
 </script>
 ```
@@ -304,7 +332,7 @@ The maintainer releases by hand, with `gh` logged in. Both scripts only say what
 1. `scripts/release.sh pr` opens or updates the release pull request with the next version and the changelog. It reads what is pushed to `main`.
 2. Merge that pull request.
 3. `scripts/release.sh tag` creates the tag `vX.Y.Z` and the GitHub Release.
-4. `scripts/publish.sh` builds and tests the tag, uploads the fonts, `dsl.js` and licences to the release, pushes the tag `dist-vX.Y.Z` with `dist/` for jsDelivr, and publishes the npm package (log in with `npm login` first).
+4. `scripts/publish.sh` builds and tests the tag, uploads the fonts, `dsl.js`, `viewer.js` and licences to the release, pushes the tag `dist-vX.Y.Z` with `dist/` for jsDelivr, and publishes the npm package (log in with `npm login` first).
 
 A published font is at `https://cdn.jsdelivr.net/gh/8bu/diagram.tff@dist-vX.Y.Z/dist/flowchart.woff2`. After step 4, run `uv run -m web.playground`: **CSS** in the playground then points there, for as long as the compiler and the fonts are those of that release.
 

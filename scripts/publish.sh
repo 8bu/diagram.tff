@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a released tag here and publish it: the fonts, dsl.js and licences on its GitHub Release,
+# Build a released tag here and publish it: the fonts, dsl.js, viewer.js and licences on its GitHub Release,
 # a `dist-TAG` git tag that jsDelivr serves, and the npm package. Without --yes it only says what
 # it would do.
 set -euo pipefail
@@ -35,7 +35,7 @@ on_npm=$(npm view "diagram.tff@${tag#v}" version 2> /dev/null) || true
 
 fonts=(erDiagram erDiagram-lr flowchart flowchart-bt flowchart-lr flowchart-rl sequenceDiagram
     stateDiagram stateDiagram-bt stateDiagram-lr stateDiagram-rl classDiagram)
-assets=(src/dsl.js LICENSE assets/OFL.txt)
+assets=(src/dsl.js src/viewer.js LICENSE assets/OFL.txt)
 for font in "${fonts[@]}"; do
     assets+=("build/$font.woff2" "build/$font.ttf")
 done
@@ -46,7 +46,7 @@ echo "  2. upload to the GitHub Release $tag: ${assets[*]##*/}"
 if [[ -n $published ]]; then
     echo "  3. leave the CDN ref $dist as it is: it is published already"
 else
-    echo "  3. push the tag $dist, which holds dist/*.woff2, dist/dsl.js and the licences"
+    echo "  3. push the tag $dist, which holds dist/*.woff2, dist/dsl.js, dist/viewer.js and the licences"
 fi
 if [[ -n $on_npm ]]; then
     echo "  4. leave npm as it is: diagram.tff@${tag#v} is published already"
@@ -73,7 +73,7 @@ if [[ -z $published ]]; then
     # A commit on top of the release that holds only dist/, made in an index of its own:
     # no branch, and no built file in the working tree.
     export GIT_INDEX_FILE=$work/index
-    files=(src/dsl.js LICENSE assets/OFL.txt)
+    files=(src/dsl.js src/viewer.js LICENSE assets/OFL.txt)
     for font in "${fonts[@]}"; do
         files+=("build/$font.woff2")
     done

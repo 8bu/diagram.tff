@@ -17,11 +17,13 @@
     "diagram.tff": "src/cli.js"
   },
   "exports": {
-    ".": "./src/dsl.js"
+    ".": "./src/dsl.js",
+    "./viewer.js": "./src/viewer.js"
   },
   "files": [
     "src/cli.js",
     "src/dsl.js",
+    "src/viewer.js",
     "build/erDiagram.woff2",
     "build/erDiagram-lr.woff2",
     "build/flowchart.woff2",

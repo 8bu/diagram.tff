@@ -23,6 +23,7 @@ Run the tests before you send a change. They read the built fonts, so build agai
 |---|---|
 | `src/dsl.js` | Mermaid compiler and table order |
 | `src/cli.js` | command line |
+| `src/viewer.js` | pan and zoom box for pages, and the canvas for WebKit |
 | `fontc/build.py`, `fontc/core.py` | build entry point, glyphs and font writer |
 | `fontc/erd_tb.py`, `fontc/erd_lr.py`, `fontc/geometry.py` | entity relationship fonts |
 | `fontc/notation.py` | what those layouts draw: entity relationship or class diagrams |
