@@ -31,7 +31,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from . import flow_geometry as G
 from .core import (BEND, BLACK, CHAR, LINE, OUT, PALETTE, ROOT, STRONG, TINT, WHITE, Features, Font,
                   Registers, bend, compile_font, dashed, hline, one, rect, text_outlines, vline)
-from .flow_schema import (ESCAPES, LETTERS, MAX_EDGE_LABEL, MAX_EDGES, MAX_LINE, MAX_NODES, MARKERS, PORT_CODES,
+from .flow_schema import (ESCAPES, LETTERS, MAX_EDGE_LABEL, MAX_EDGES, MAX_NODES, MARKERS, PORT_CODES,
                          PORTS, SHAPES, STYLES, TEXT_CHARS, state_shapes)
 from .jsdsl import text_of
 from .schema import CLASS_MARKS, CLASSES, PAD_CHAR
@@ -58,7 +58,6 @@ CUM = range(2 * MAX_EDGES + 8 + 1)               # lanes before a rank: at most 
 SPANS = range(1 - MAX_NODES, MAX_NODES)          # ranks an edge goes down
 LONG = [j for j in SPANS if j != 1]              # through a side channel
 DS = range(1 - SLOTS[-1] - 1, SLOTS[-1] + 1)
-WC = range(len(G.WIDEST))
 SPINE = ("in", "lv", "bd", "cu", "cn", "mx", "wd", "off")
 MARKS = [m for m in MARKERS]                     # None, "arrow", "circle", "cross"
 STYLE_SUFFIX = {"solid": "", "dotted": "d", "thick": "t"}
@@ -129,13 +128,14 @@ def tiles_of(shape, bucket):
 
 
 class Builder:
-    def __init__(self, direction):
-        self.frames = [G.Frame(direction, w) for w in WC]
+    def __init__(self, direction, buckets):
+        self.classes = range(buckets)  # width classes: as many as node widths
+        self.frames = [G.Frame(direction, w) for w in self.classes]
         self.frame = self.frames[0]
         self.font = Font(SCALE)
         self.add = self.font.add
         self.bends = {LINE: {}, G.THICK: {}}  # width -> piece -> its corners, for `bend`
-        self.twins = {w: {} for w in WC[1:]}  # width -> {narrow glyph: its twin}
+        self.twins = {w: {} for w in self.classes[1:]}  # width -> {narrow glyph: its twin}
         self.styled = {}                      # line piece -> its dotted and thick twins
 
     # ---- glyphs that depend on the width ------------------------------------
@@ -144,7 +144,7 @@ class Builder:
         `make` returns the styles it drew, whose twins differ alike."""
         narrow = spec(self.frames[0])
         styles = make(name, narrow) or ["solid"]
-        for w in WC[1:]:
+        for w in self.classes[1:]:
             wide = spec(self.frames[w])
             if wide != narrow:
                 make(f"{name}_w{w}", wide)
@@ -155,7 +155,7 @@ class Builder:
 
     def widths(self, name):
         """A glyph and its twins, with their width class."""
-        return [(name, 0)] + [(self.twins[w][name], w) for w in WC[1:] if name in self.twins[w]]
+        return [(name, 0)] + [(self.twins[w][name], w) for w in self.classes[1:] if name in self.twins[w]]
 
     def variants(self, name):
         """A glyph and its style twins."""
@@ -192,11 +192,12 @@ class Builder:
         return self.sized(name, spec, make)
 
 
-def glyphs_and_rules(direction, shapes):
-    b = Builder(direction)
+def glyphs_and_rules(direction, shapes, buckets):
+    """The font of `shapes`, its nodes as wide as the first `buckets` of `G.BUCKETS`."""
+    b = Builder(direction, buckets)
     font, add, frame = b.font, b.add, b.frame
     ports, stem = frame.ports, frame.stem
-    boxes = [(shape, n) for shape in shapes for n in range(len(G.BUCKETS))]
+    boxes = [(shape, n) for shape in shapes for n in range(buckets)]
 
     # ---- input characters ---------------------------------------------------
     draw = text_outlines(SCALE)
@@ -454,7 +455,7 @@ def glyphs_and_rules(direction, shapes):
     mq, m2q, cq, ncq = add("mq"), add("m2q"), add("cq"), add("ncq")
     shq = family("shq_", shapes)
     tsq = add("tsq")
-    LINE_N = range(1, MAX_LINE + 1)
+    LINE_N = range(1, G.BUCKETS[buckets - 1][0] + 1)
     ts, tu, tl = ({n: add(f"{kind}{n}") for n in LINE_N} for kind in ("ts", "tu", "tl"))
     # The values of a node, one family each; `vq` is replaced by the node's copy.
     vMr, vMc, vS, vB = (family(n, E) for n in ("vMr", "vMc", "vS", "vB"))
@@ -488,7 +489,7 @@ def glyphs_and_rules(direction, shapes):
     bm = {m: add(f"bm_{m}") for m in MARKS}   # at the target
     backq = add("backq")
 
-    wc = [add(f"wc{w}") for w in WC]
+    wc = [add(f"wc{w}") for w in b.classes]
     sp = {(n, r): add(f"sp{n}{r}") for r in RANKS for n in SPINE}
     sp["cu", G.RANKS] = add("spcu_total")
     htq = family("htq", RANKS)
@@ -669,7 +670,7 @@ def glyphs_and_rules(direction, shapes):
     size_of = lambda names, ok: [g for n, g in names.items() if ok(G.bucket("x" * n))]
     for s, g in shq.items():
         rules = []
-        for n in reversed(range(len(G.BUCKETS))):
+        for n in reversed(range(buckets)):
             exact, up_to = (lambda m, n=n: m == n), (lambda m, n=n: m <= n)
             out = [tiles[s, n, None]]
             for first, second in ((size_of(tu, exact), size_of(tl, up_to)), (size_of(tu, up_to), size_of(tl, exact))):
@@ -684,7 +685,7 @@ def glyphs_and_rules(direction, shapes):
     white = [tiles[s, n, None] for s, n in boxes]
     lookup([fea.sub(col[c], white, [tiles[s, n, c] for s, n in boxes]) for c in col], [*col.values(), *all_tiles])
     # The widest node picks the chart's width.
-    for w in reversed(WC[1:]):
+    for w in reversed(b.classes[1:]):
         wide = [g for (s, n), made in TILES.items() if G.wide_class(s, n) == w for g in made]
         fea.lookup([f" rsub {wc[0]}' {cls(wide)} by {wc[w]};"], see=[wc[0], *wide])
 
@@ -788,7 +789,7 @@ def glyphs_and_rules(direction, shapes):
         fea.lookup([fea.sub(cls([sty[style], *swapped]), solid, swapped)], see=[*sty.values(), *pieces])
 
     # ---- width: swap in the twins -----------------------------------------------
-    for w in WC[1:]:
+    for w in b.classes[1:]:
         # A margin stands before the width register, all other twins after it.
         margins = margin.values() if frame.down else [*ranked.values(), *laned.values()] if direction == "RL" else []
         before = [name for name in margins if name in b.twins[w]]
@@ -870,14 +871,15 @@ def glyphs_and_rules(direction, shapes):
 
 def build(direction, kind="flowchart"):
     if kind == "flowchart":
-        shapes, fonts, example = SHAPES, FONTS, "checkout.mmd"
+        shapes, buckets, fonts, example = SHAPES, len(G.BUCKETS), FONTS, "checkout.mmd"
     else:
-        shapes, fonts, example = state_shapes(direction in ("TD", "BT")), STATE_FONTS, "order-states.mmd"
+        shapes, buckets = state_shapes(direction in ("TD", "BT")), G.STATE_BUCKETS
+        fonts, example = STATE_FONTS, "order-states.mmd"
     source = (ROOT / "examples" / example).read_text(encoding="utf-8")
     # The same example in the font's direction.
     source = (re.sub(r"flowchart \w+", f"flowchart {direction}", source) if kind == "flowchart" else
               source.replace("stateDiagram-v2", f"stateDiagram-v2\n  direction {direction.replace('TD', 'TB')}", 1))
-    font, fea, b = glyphs_and_rules(direction, shapes)
+    font, fea, b = glyphs_and_rules(direction, shapes, buckets)
     name = fonts[direction].stem
     compile_font(font, fea, fonts[direction], family=FAMILIES[kind, direction], ascent=b.frame.ascent,
                  example=text_of(source), demo_path=OUT / f"{name}.html", ink=INK, palette=COLORS)

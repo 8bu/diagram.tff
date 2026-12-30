@@ -36,6 +36,7 @@ def test_same_limits_and_characters_as_the_grammar():
     assert call("limit", "THEMES") == len(schema.THEME)
     assert call("limit", "MAX_PORTS") == flow_schema.MAX_INCOMING
     assert call("limit", "MAX_NODE_LABEL") == flow_schema.MAX_LINE
+    assert call("limit", "MAX_STATE_LABEL") == flow_schema.MAX_STATE_LINE
     assert call("limit", "CROWDED") == flow_schema.CROWDED
     assert call("limit", "MAX_CROWDED_LABEL") == flow_schema.MAX_CROWDED_LABEL
     keys = list(range(schema.MAX_FIELDS + 1))

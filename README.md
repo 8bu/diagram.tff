@@ -54,10 +54,10 @@ npx diagram.tff render diagram.mmd --html -o diagram.html
 |---|---|---|---|
 | `erDiagram` | `erDiagram.woff2` | `diagram-er` | 444 KB |
 | `erDiagram` with `direction LR` | `erDiagram-lr.woff2` | `diagram-er-lr` | 410 KB |
-| `flowchart TD` (or `TB`, or no direction) | `flowchart.woff2` | `diagram-flow` | 426 KB |
-| `flowchart BT` | `flowchart-bt.woff2` | `diagram-flow-bt` | 425 KB |
-| `flowchart LR` | `flowchart-lr.woff2` | `diagram-flow-lr` | 525 KB |
-| `flowchart RL` | `flowchart-rl.woff2` | `diagram-flow-rl` | 523 KB |
+| `flowchart TD` (or `TB`, or no direction) | `flowchart.woff2` | `diagram-flow` | 460 KB |
+| `flowchart BT` | `flowchart-bt.woff2` | `diagram-flow-bt` | 463 KB |
+| `flowchart LR` | `flowchart-lr.woff2` | `diagram-flow-lr` | 621 KB |
+| `flowchart RL` | `flowchart-rl.woff2` | `diagram-flow-rl` | 611 KB |
 | `classDiagram` | `classDiagram.woff2` | `diagram-class` | 439 KB |
 | `sequenceDiagram` | `sequenceDiagram.woff2` | `diagram-sequence` | 105 KB |
 | `stateDiagram-v2` (or `stateDiagram`) | `stateDiagram.woff2` | `diagram-state` | 380 KB |
@@ -131,7 +131,7 @@ flowchart LR
 | Nodes | 24 |
 | Edges | 36 |
 | Edges into one node | 8 |
-| Node label | 2 lines of 18 characters |
+| Node label | 2 lines of 22 characters |
 | Edge label | 8 characters; 4 when more than 4 edges enter its target |
 
 Text can use printable ASCII and Vietnamese letters.
@@ -157,7 +157,7 @@ stateDiagram-v2
 - Colours: each state takes an optional [colour](#colours).
 - Not supported: composite states (`state x { ... }`) and concurrency (`--`), notes, `click`, `hide` and `scale`.
 
-The limits are those of [flowcharts](#flowcharts): 24 states (the start and the end count), 36 transitions, 8 into one state, and labels of 8 characters.
+The limits are those of [flowcharts](#flowcharts): 24 states (the start and the end count), 36 transitions, 8 into one state, transition labels of 8 characters, and state labels of 2 lines of 18 characters.
 
 ### Class diagrams
 

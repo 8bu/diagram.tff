@@ -15,7 +15,7 @@ beside the middle of the node, at `stem`.
 import math
 
 from .core import LINE_HEIGHT
-from .flow_schema import MAX_NODES
+from .flow_schema import MAX_LINE, MAX_NODES, MAX_STATE_LINE
 
 DIRECTIONS = ("TD", "BT", "LR", "RL")
 RANKS = MAX_NODES
@@ -37,9 +37,11 @@ PSEUDO = {"start": (80, 80), "end": (90, 90), "choice": (100, 100), "fork": (360
 POINTS = ("start", "end", "choice")
 
 # Node width by the length of its longest line: (length, box, diamond).
-BUCKETS = ((8, 720, 720), (13, 900, 1080), (18, 1200, 1440))
+BUCKETS = ((8, 720, 720), (13, 900, 1080), (18, 1200, 1440), (22, 1440, 1728))
+STATE_BUCKETS = 3         # the first ones, all that a state diagram's shorter labels need
+assert (BUCKETS[-1][0], BUCKETS[STATE_BUCKETS - 1][0]) == (MAX_LINE, MAX_STATE_LINE)
 # The widest node of a chart picks its class, which sets the pitch of its nodes.
-WIDEST = (720, 1080, 1440)
+WIDEST = (720, 1080, 1440, 1728)
 ACROSS_GAP = 200          # between nodes of a rank, top to bottom
 ROW = 600                 # pitch of the nodes of a rank, left to right
 

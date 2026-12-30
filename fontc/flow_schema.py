@@ -22,7 +22,8 @@ LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWX"
 MAX_NODES = len(LETTERS)  # more of either does not fit a font's GSUB lookup list
 MAX_EDGES = 36
 MAX_INCOMING = 8
-MAX_LINE = 18             # of a node label, which has one line or two
+MAX_LINE = 22             # of a node label, which has one line or two
+MAX_STATE_LINE = 18       # the same of a state
 MAX_EDGE_LABEL = 8
 MAX_CROWDED_LABEL = 4     # of an edge into a node with more than CROWDED edges
 CROWDED = 4
@@ -107,12 +108,13 @@ def _check_text(what, value, limit):
 def validate(nodes, shapes=SHAPES):
     if not 1 <= len(nodes) <= MAX_NODES:
         raise FlowError(f"need 1-{MAX_NODES} nodes, got {len(nodes)}")
+    max_line = MAX_LINE if shapes is SHAPES else MAX_STATE_LINE
     for i, node in enumerate(nodes):
         lines = node.label.split("\n")
         if len(lines) > 2:
             raise FlowError(f"node label {node.label!r} takes at most two lines")
         for line in lines:
-            _check_text("node label", line, MAX_LINE)
+            _check_text("node label", line, max_line)
         if node.shape not in shapes:
             raise FlowError(f"node {node.label!r} has unknown shape {node.shape!r}")
         if node.color not in (None, *range(1, CLASSES + 1)):

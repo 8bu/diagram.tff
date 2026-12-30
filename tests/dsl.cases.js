@@ -70,7 +70,7 @@ function erd({ int, chance, pick, shuffle }) {
   return [...lines, ...relations.map(line => `  ${line}`)];
 }
 
-const TEXTS = ["Start", "Paid?", "Ship it", "f(x)", "a-b_c.d, e", "Retry", "x".repeat(18), "x".repeat(19), ""];
+const TEXTS = ["Start", "Paid?", "Ship it", "f(x)", "a-b_c.d, e", "Retry", "x".repeat(22), "x".repeat(23), ""];
 
 function flow({ int, chance, pick }) {
   const count = chance(0.05) ? int(12, 13) : int(1, 8);

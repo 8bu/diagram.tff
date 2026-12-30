@@ -186,7 +186,8 @@ test("a flowchart names what it cannot draw, with its line", () => {
   at(2, /linkStyle/, "linkStyle 0 stroke:#f00");
   at(2, /same marker/, "a o--> b");
   at(2, /two lines/, "a[x<br>y<br>z]");
-  at(2, /1-18 characters/, `a[${"x".repeat(19)}]`);
+  at(2, /1-22 characters/, `a[${"x".repeat(23)}]`);
+  rejects(`stateDiagram-v2\na : ${"x".repeat(19)}\n`, 2, /1-18 characters/);
   at(10, /more than 8 incoming/, ...Array.from({ length: 9 }, (_, i) => `n${i} --> z`));
   at(26, /need 1-24 nodes/, ...Array.from({ length: 25 }, (_, i) => `n${i}`));
   at(6, /over 4 edges/, "a-->z", "b-->z", "c-->z", "d-->z", "e-->|label| z");

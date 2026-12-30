@@ -159,7 +159,7 @@ for (const vowel of "aăâeêioôơuưy") {
 export const limits = {
   MAX_TABLES: 16, CLASSES: 19, THEMES: 12, MAX_FIELDS: 12, MAX_REFS: 32, MAX_INCOMING: 20,
   MAX_TABLE_NAME: 32, MAX_FIELD_NAME: 32, MAX_TYPE: 24, MAX_LABEL: 15, MAX_COMMENT: 32,
-  MAX_NODES: 24, MAX_EDGES: 36, MAX_PORTS: 8, MAX_NODE_LABEL: 18, MAX_EDGE_LABEL: 8, CROWDED: 4, MAX_CROWDED_LABEL: 4,
+  MAX_NODES: 24, MAX_EDGES: 36, MAX_PORTS: 8, MAX_NODE_LABEL: 22, MAX_STATE_LABEL: 18, MAX_EDGE_LABEL: 8, CROWDED: 4, MAX_CROWDED_LABEL: 4,
   MAX_MULTIPLICITY: 4,
   MAX_PARTICIPANTS: 8, MAX_ROWS: 40, MAX_DEPTH: 2, MAX_NAME: 16, MAX_MESSAGE: 20, MAX_NOTE: 18, MAX_TITLE: 20,
   erdChar: rx(`^[ !#-~${[...vietnamese].join("")}]$`),
@@ -171,8 +171,8 @@ export const limits = {
   labelLimit: keys => keys <= 6 ? 15 : keys === 7 ? 10 : keys <= 11 ? 6 : 2,
 };
 const { MAX_TABLES, CLASSES, THEMES, MAX_FIELDS, MAX_REFS, MAX_INCOMING, MAX_TABLE_NAME, MAX_FIELD_NAME,
-  MAX_TYPE, MAX_LABEL, MAX_COMMENT, MAX_NODES, MAX_EDGES, MAX_PORTS, MAX_NODE_LABEL, MAX_EDGE_LABEL,
-  erdChar, flowChar, labelLimit , CROWDED, MAX_CROWDED_LABEL, classChar, MAX_MULTIPLICITY } = limits;
+  MAX_TYPE, MAX_LABEL, MAX_COMMENT, MAX_NODES, MAX_EDGES, MAX_PORTS, MAX_NODE_LABEL, MAX_STATE_LABEL,
+  MAX_EDGE_LABEL, erdChar, flowChar, labelLimit , CROWDED, MAX_CROWDED_LABEL, classChar, MAX_MULTIPLICITY } = limits;
 const { MAX_PARTICIPANTS, MAX_ROWS, MAX_DEPTH, MAX_NAME, MAX_MESSAGE, MAX_NOTE, MAX_TITLE, sequenceChar } = limits;
 
 // A string in an error message, quoted and escaped.
@@ -532,7 +532,8 @@ function group(chart, line, text, at) {
 
 // Nodes by name, in order of first mention, the edges in source order, and the colours.
 function readFlow(lines) {
-  const chart = { nodes: new Map(), edges: [], classes: new Map(), styles: [], classed: [], nouns: ["node", "edge"] };
+  const chart = { nodes: new Map(), edges: [], classes: new Map(), styles: [], classed: [], nouns: ["node", "edge"],
+    maxLine: MAX_NODE_LABEL };
   for (const [number, whole, raw] of lines) {
     checkStray(number, raw);
     if (WORD.exec(whole)[0] === "classDef" && /;.*\S/.test(whole)) {
@@ -586,21 +587,21 @@ function findCycles(nodes, edges) {
   }
 }
 
-// A label in one or two lines of at most MAX_NODE_LABEL characters.
-function wrapLabel(line, what, label) {
+// A label in one or two lines of at most `limit` characters.
+function wrapLabel(line, what, label, limit) {
   let lines = label.split("\n");
-  if (lines.length === 1 && length(label) > MAX_NODE_LABEL) {
+  if (lines.length === 1 && length(label) > limit) {
     const words = label.split(" ");
     let best;
     for (let n = 1; n < words.length; n++) {
       const two = [words.slice(0, n).join(" "), words.slice(n).join(" ")];
       const long = Math.max(...two.map(length));
-      if (long <= MAX_NODE_LABEL && (!best || long < Math.max(...best.map(length)))) best = two;
+      if (long <= limit && (!best || long < Math.max(...best.map(length)))) best = two;
     }
     if (best) lines = best;
   }
   if (lines.length > 2) fail(line, `${what} ${q(label)} takes at most two lines`);
-  for (const part of lines) checkText(line, what, part, MAX_NODE_LABEL, flowChar);
+  for (const part of lines) checkText(line, what, part, limit, flowChar);
   return lines;
 }
 
@@ -639,7 +640,7 @@ function placeNodes(order, incoming, edges) {
 
 // The string of a flowchart or state diagram and how far it reaches.
 function drawChart(chart, direction) {
-  const { nodes, edges, nouns: [NODE, EDGE] } = chart;
+  const { nodes, edges, nouns: [NODE, EDGE], maxLine } = chart;
   if (!nodes.size) fail(1, `no ${NODE}s`);
   colorItems(chart.nodes, chart);
   findCycles(nodes, edges);
@@ -671,7 +672,7 @@ function drawChart(chart, direction) {
   const labels = new Map(sorted.map(name => {
     const node = nodes.get(name);
     if (node.pseudo) return [name, [" "]];  // its box holds no text
-    const lines = wrapLabel(node.line, `${NODE} label`, node.label ?? name);
+    const lines = wrapLabel(node.line, `${NODE} label`, node.label ?? name, maxLine);
     // Many ports need a wide node: its label is padded to take the widest.
     if (into.get(name).length > CROWDED && Math.max(...lines.map(length)) < 14) {
       const room = 14 - length(lines[0]);
@@ -761,7 +762,7 @@ function describe(line, id, state, written) {
 
 function readState(lines) {
   const chart = { nodes: new Map(), edges: [], classes: new Map(), styles: [], classed: [],
-    nouns: ["state", "transition"] };
+    nouns: ["state", "transition"], maxLine: MAX_STATE_LABEL };
   let direction = "TB";
   for (const [number, text, raw] of lines) {
     checkStray(number, raw);

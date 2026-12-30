@@ -372,7 +372,7 @@ def test_capacity(font):
     check(font, nodes)
 
 
-def random_nodes(rng, most=MAX_NODES, edges_most=MAX_EDGES):
+def random_nodes(rng, most=MAX_NODES, edges_most=MAX_EDGES, line_most=MAX_LINE):
     count = rng.randint(1, most)
     taken, edges = [0] * count, 0
     forward, back = [[] for _ in range(count)], [[] for _ in range(count)]
@@ -396,7 +396,7 @@ def random_nodes(rng, most=MAX_NODES, edges_most=MAX_EDGES):
         if rng.random() < 0.2:
             target = rng.randint(0, i)
             edge(target, target, back[i])
-    nodes = [Node(text(MAX_LINE) + ("\n" + text(MAX_LINE) if rng.random() < 0.2 else ""), rng.choice(list(SHAPES)),
+    nodes = [Node(text(line_most) + ("\n" + text(line_most) if rng.random() < 0.2 else ""), rng.choice(list(SHAPES)),
                   tuple(forward[i]), rng.choice((None, 1, 8)), tuple(back[i])) for i in range(count)]
     counts = incoming(nodes)
     label = lambda e, target: e if e.label is None else replace(
@@ -426,7 +426,7 @@ def test_random(font):
     "A[x]B[y|0->>A:];",                         # empty edge label
     "A[x]B[y|0->>A:123456789];",                # edge label too long
     "A[x]B[y|1->>A];",                          # ports disagree with the number of edges
-    "A[" + "n" * 19 + "];",                     # node label too long
+    "A[" + "n" * 23 + "];",                     # node label too long
     "A[a^b^c];",                                # three lines
     "A[é̃];",                                    # unsupported character
 ])

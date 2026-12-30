@@ -11,7 +11,7 @@ from fontTools.ttLib import TTFont
 from fontc import flow_geometry as G
 from fontc.core import ROOT
 from fontc.flow_build import STATE_FONTS
-from fontc.flow_schema import CROWDED, Edge, Node, parse, state_shapes, with_ports
+from fontc.flow_schema import CROWDED, MAX_STATE_LINE, Edge, Node, parse, state_shapes, with_ports
 from fontc.jsdsl import compile_source
 from test_flow import check, random_nodes
 
@@ -42,7 +42,7 @@ def random_states(rng, shapes, *args):
         label = node.label if shape == "round" else " "
         return replace(node, shape=shape, label=label, edges=plain(node.edges), back=plain(node.back))
 
-    return [state(node) for node in random_nodes(rng, *args)]
+    return [state(node) for node in random_nodes(rng, *args, line_most=MAX_STATE_LINE)]
 
 
 @pytest.mark.parametrize("example", [p.name for p in sorted((ROOT / "examples").glob("*.mmd"))
