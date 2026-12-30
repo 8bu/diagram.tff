@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Write web/vendor/basecoat/: Basecoat UI (shadcn design without React), cut down to what
-# playground.html uses. A new component or class on the page goes in the lists below.
+# playground.html uses, and web/vendor/geist-mono/: the font of its editor. A new component or
+# class on the page goes in the lists below.
 # Needs Node and npm; serving the page needs neither.
 set -euo pipefail
 
@@ -11,7 +12,7 @@ trap 'rm -rf "$work"' EXIT
 
 npm install --silent --no-audit --no-fund --prefix "$work" \
     basecoat-css@1.5.2 tailwindcss@4.3.5 @tailwindcss/cli@4.3.5 purgecss@9.1.0 \
-    lucide-static@1.97.0
+    lucide-static@1.97.0 geist@1.10.0
 dist=$work/node_modules/basecoat-css/dist
 
 {
@@ -52,5 +53,15 @@ cp "$dist/js/basecoat.min.js" "$dist/js/tabs.min.js" "$out/"
     echo "Lucide 1.97.0 (check and chevron-down icons in basecoat.css), https://lucide.dev"
     echo
     cat "$work/node_modules/lucide-static/LICENSE"
+    echo
+    echo "Geist Mono, the editor's font, has its licence in GeistMono-OFL.txt."
 } > "$out/LICENSE.md"
-wc -c "$out"/*
+geist=$PWD/web/vendor/geist-mono
+mkdir -p "$geist"
+cp "$work/node_modules/geist/dist/fonts/geist-mono/GeistMono-Regular.woff2" "$geist/"
+{
+    echo "Geist Mono 1.10.0 (GeistMono-Regular.woff2), https://github.com/vercel/geist-font"
+    echo
+    cat "$work/node_modules/geist/LICENSE.txt"
+} > "$geist/GeistMono-OFL.txt"
+wc -c "$out"/* "$geist"/*

@@ -23,6 +23,7 @@ def test_build_holds_all_the_page_loads():
                                                     "stateDiagram.woff2", "stateDiagram-bt.woff2",
                                                     "stateDiagram-lr.woff2", "stateDiagram-rl.woff2",
                                                     "sequenceDiagram.woff2", "classDiagram.woff2", "dsl.js",
+                                                    "highlight.js", "GeistMono-Regular.woff2",
                                                     "basecoat.css", "basecoat.min.js", "tabs.min.js",
                                                     "favicon.svg", "favicon-32.png", "apple-touch-icon.png"}
     assert all((BUILD / "".join(found)).is_file() for found in loaded)

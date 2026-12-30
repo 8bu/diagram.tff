@@ -15,7 +15,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from fontc.jsdsl import call, compile_source, padded
-from web.playground import FONTS, OUT, ROOT
+from web.playground import FONTS, OUT, ROOT, cdn
 from fontc.schema import LETTERS, Field, encode
 from test_font import ID, table
 
@@ -174,7 +174,9 @@ def test_pasted_text_looks_like_the_preview(browser, playground, tmp_path, examp
         page.click("#download")
     font = download.value.suggested_filename
     download.value.save_as(tmp_path / font)
-    assert f'url("{font}")' in copied["#style"]
+    # Published fonts are named by their CDN URL: the pasted page takes the file beside it instead.
+    assert f'url("{cdn()}{font}")' in copied["#style"]
+    copied["#style"] = copied["#style"].replace(cdn(), "")
     name = copied["#style"].split('class="')[1].split('"')[0]
 
     # The preview, on plain white, at the size it chose.

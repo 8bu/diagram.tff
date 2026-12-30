@@ -342,6 +342,6 @@ The source code is under the MIT License, Copyright (c) 2026 8bu.dev ([LICENSE](
 
 The built fonts, also those inside the demo pages, are modified versions of [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and are under the SIL Open Font License 1.1 only ([assets/OFL.txt](assets/OFL.txt)). Keep that file with the fonts when you share them. JetBrains Mono is a trademark of JetBrains s.r.o.; JetBrains does not endorse this project.
 
-The playground's controls are Basecoat UI, with Tailwind CSS base styles and Lucide icons ([web/vendor/basecoat/LICENSE.md](web/vendor/basecoat/LICENSE.md)).
+The playground's controls are Basecoat UI, with Tailwind CSS base styles and Lucide icons ([web/vendor/basecoat/LICENSE.md](web/vendor/basecoat/LICENSE.md)). Its editor is set in [Geist Mono](https://github.com/vercel/geist-font), under the SIL Open Font License 1.1 ([web/vendor/geist-mono/GeistMono-OFL.txt](web/vendor/geist-mono/GeistMono-OFL.txt)).
 
 Made by [8bu.dev](https://8bu.dev).

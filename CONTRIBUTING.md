@@ -32,9 +32,10 @@ Run the tests before you send a change. They read the built fonts, so build agai
 | `fontc/schema.py`, `fontc/flow_schema.py`, `fontc/seq_schema.py` | string grammar and limits |
 | `fontc/jsdsl.py` | runs `src/dsl.js` for the build and the tests |
 | `web/playground.html`, `web/playground.py` | playground |
+| `web/highlight.js` | colours of the playground editor |
 | `tests/` | Python and Node tests |
 | `examples/` | example sources, also the playground gallery |
-| `scripts/vendor-ui.sh` | writes `web/vendor/basecoat/` |
+| `scripts/vendor-ui.sh` | writes `web/vendor/` |
 | `scripts/release.sh` | opens the release pull request; creates the tag and GitHub Release |
 | `scripts/publish.sh` | publishes a release: files, CDN ref and npm package |
 

@@ -1,4 +1,4 @@
-"""Write the playground, a static page: `build/index.html`, beside `dsl.js`, the fonts and Basecoat.
+"""Write the playground, a static page: `build/index.html`, beside its scripts, the fonts and Basecoat.
 
     uv run -m web.playground    # after a change to the page, the examples or dsl.js
 
@@ -14,7 +14,7 @@ from fontc.core import ICONS
 
 ROOT = Path(__file__).parent.parent
 OUT = ROOT / "build"
-VENDOR = ROOT / "web" / "vendor" / "basecoat"  # written by scripts/vendor-ui.sh
+VENDOR = ROOT / "web" / "vendor"  # written by scripts/vendor-ui.sh
 FONTS = {"erDiagram": "erDiagram.woff2", "erDiagram LR": "erDiagram-lr.woff2", "flowchart": "flowchart.woff2",
          "flowchart BT": "flowchart-bt.woff2", "flowchart LR": "flowchart-lr.woff2",
          "flowchart RL": "flowchart-rl.woff2", "stateDiagram": "stateDiagram.woff2",
@@ -49,9 +49,9 @@ def write_playground():
     page = page.replace("<!--icons-->", ICONS).replace("<!--examples-->", "\n".join(templates)).replace("/*fonts*/", json.dumps(fonts))
     page = page.replace("/*cdn*/", json.dumps(cdn()))
     (OUT / "index.html").write_text(page, encoding="utf-8")
-    for file in (ROOT / "src" / "dsl.js", ROOT / "assets" / "OFL.txt", ROOT / "assets" / "wordmark.png",
+    for file in (ROOT / "src" / "dsl.js", ROOT / "web" / "highlight.js", ROOT / "assets" / "OFL.txt", ROOT / "assets" / "wordmark.png",
                  *(ROOT / "assets" / name for name in ("favicon.svg", "favicon-32.png", "apple-touch-icon.png")),
-                 *VENDOR.iterdir()):
+                 *VENDOR.glob("*/*")):
         shutil.copyfile(file, OUT / file.name)
     shutil.copyfile(ROOT / "LICENSE", OUT / "MIT.txt")  # a .txt name, so a browser shows it
 
