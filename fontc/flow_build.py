@@ -31,10 +31,10 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from . import flow_geometry as G
 from .core import (BEND, BLACK, CHAR, LINE, OUT, PALETTE, ROOT, STRONG, TINT, WHITE, Features, Font,
                   Registers, bend, compile_font, dashed, hline, one, rect, text_outlines, vline)
-from .flow_schema import (ESCAPES, LETTERS, MAX_EDGE_LABEL, MAX_EDGES, MAX_NODES, MARKERS, PORT_CODES,
+from .flow_schema import (FLOW_MARKS, ESCAPES, LETTERS, MAX_EDGE_LABEL, MAX_EDGES, MAX_NODES, MARKERS, PORT_CODES,
                          PORTS, SHAPES, STYLES, TEXT_CHARS, state_shapes)
 from .jsdsl import text_of
-from .schema import CLASS_MARKS, CLASSES, PAD_CHAR
+from .schema import CLASSES, PAD_CHAR
 
 KINDS = ("flowchart", "stateDiagram")
 FAMILIES = {(kind, d): kind if d == "TD" else f"{kind} {d}" for kind in KINDS for d in G.DIRECTIONS}
@@ -44,9 +44,10 @@ FONTS, STATE_FONTS = ({d: OUT / f"{kind}{'' if d == 'TD' else '-' + d.lower()}.t
 SOLID = ("start", "fork", "vfork")  # shapes filled with ink
 SCALE = 0.5               # of the design units: a chart is tens of em long
 INK = "#28253D"           # text and node outlines, Mermaid's
-# Mermaid's ink and the background of its edge labels, after the shared colours.
-COLORS = [*PALETTE, INK, "#E8E8E8"]
-NODE_LINE, LABEL_FILL = len(PALETTE), len(PALETTE) + 1
+# Mermaid's ink, the background of its edge labels and the fill and border of its
+# nodes, after the shared colours.
+COLORS = [*PALETTE, INK, "#E8E8E8", "#ECECFF", "#9370DB"]
+NODE_LINE, LABEL_FILL, NODE_FILL, NODE_BORDER = range(len(PALETTE), len(COLORS))
 
 E = range(MAX_NODES)
 RANKS = range(G.RANKS)
@@ -220,7 +221,7 @@ def glyphs_and_rules(direction, shapes, buckets):
     font.cmap[ord(PAD_CHAR)] = add("pad")  # after `;`: see `padding` in dsl.js
 
     # ---- visible parts ------------------------------------------------------
-    colours = [None, *range(CLASSES)]
+    colours = [None, *range(CLASSES + 1)]  # the theme's, white and the classes
     halves = {box: tiles_of(*box) for box in boxes}
 
     tiles, rest = {}, {}  # (shape, bucket, colour) -> its left and its right half
@@ -228,11 +229,14 @@ def glyphs_and_rules(direction, shapes, buckets):
         for side, made in enumerate((tiles, rest)):
             fill, border = halves[s, n][side]
             name = f"{'r_' * side}n_{s}{n}"
-            white = made[s, n, None] = font.colored(f"{name}_None", [([fill], NODE_LINE if s in SOLID else WHITE),
-                                                                    (border, NODE_LINE)])
-            for c in range(CLASSES):
-                made[s, n, c] = font.recolored(f"{name}_{c}", white, (TINT + c, STRONG + c))
-    TILES = {(s, n): [tiles[s, n, c] for c in colours] for s, n in boxes}
+            # A pseudostate is ink and white, and so is a white one.
+            paints = ((NODE_LINE if s in SOLID else WHITE, NODE_LINE) if s in G.PSEUDO else
+                      (NODE_FILL, NODE_BORDER))
+            plain = made[s, n, None] = font.colored(f"{name}_None", [([fill], paints[0]), (border, paints[1])])
+            made[s, n, 0] = plain if s in G.PSEUDO else font.recolored(f"{name}_0", plain, (WHITE, NODE_LINE))
+            for c in range(1, CLASSES + 1):
+                made[s, n, c] = font.recolored(f"{name}_{c}", plain, (TINT + c - 1, STRONG + c - 1))
+    TILES = {(s, n): list(dict.fromkeys(tiles[s, n, c] for c in colours)) for s, n in boxes}
 
     # ---- the pieces of the lines ----------------------------------------------
 
@@ -445,7 +449,7 @@ def glyphs_and_rules(direction, shapes, buckets):
     cls = fea.cls
 
     node = {(e, s): add(f"node{e}_{s}") for e in E for s in shapes}
-    col = {c: add(f"col{c}") for c in range(CLASSES)}
+    col = {c: add(f"col{c}") for c in range(CLASSES + 1)}
     # An edge: from the node it names (`f`), or back to it (`b`); `l` with a label.
     refs = {(kind, x): add(f"{kind}ref{x}") for kind in ("f", "b", "fl", "bl") for x in E}
     R = {(e, v): add(f"R{e}_{v}") for e in E for v in range(e + 1)}
@@ -510,7 +514,7 @@ def glyphs_and_rules(direction, shapes, buckets):
     # A colour before a node's header, then the header.
     node_letters = cls([char(letter) for letter in LETTERS])
     heading = [opq, *(f"{char(mark)} {opq}" for mark in shapes.values() if mark)]
-    fea.lookup([f" sub {char(CLASS_MARKS[c])}' {node_letters} {after} by {col[c]};" for c in col for after in heading])
+    fea.lookup([f" sub {char(FLOW_MARKS[c])}' {node_letters} {after} by {col[c]};" for c in col for after in heading])
     fea.lookup([f" sub {' '.join([char(LETTERS[e]), *([char(mark)] if mark else []), opq])} by {node[e, s]};"
                 for e in E for s, mark in shapes.items()])
     fea.lookup([f" sub {clq} {char(';')}' by {stopq};"])
@@ -680,10 +684,10 @@ def glyphs_and_rules(direction, shapes, buckets):
     for x in E:
         lookup([fea.sub("", [vB[x]], [Bv[x][box]], ahead=cls(made)) for box, made in TILES.items()],
                [vB[x], *tiles.values()])
-    all_tiles = list(tiles.values())
+    all_tiles = list(dict.fromkeys(tiles.values()))
     # A node's colour, which stands before all of it, paints its box.
-    white = [tiles[s, n, None] for s, n in boxes]
-    lookup([fea.sub(col[c], white, [tiles[s, n, c] for s, n in boxes]) for c in col], [*col.values(), *all_tiles])
+    plain = [tiles[s, n, None] for s, n in boxes]
+    lookup([fea.sub(col[c], plain, [tiles[s, n, c] for s, n in boxes]) for c in col], [*col.values(), *all_tiles])
     # The widest node picks the chart's width.
     for w in reversed(b.classes[1:]):
         wide = [g for (s, n), made in TILES.items() if G.wide_class(s, n) == w for g in made]
@@ -805,7 +809,7 @@ def glyphs_and_rules(direction, shapes, buckets):
         """The glyphs, their style twins and their width twins."""
         return list(dict.fromkeys(g for name in glyphs for v in b.variants(name) for g, _ in b.widths(v)))
 
-    fea.lookup([f" sub {g} by {g} {rest[key]};" for key, g in tiles.items()])
+    fea.lookup([f" sub {g} by {g} {right};" for g, right in dict(zip(tiles.values(), rest.values())).items()])
 
     # ---- positioning --------------------------------------------------------------
     fea.lookup([f" pos {g} <{place[g][0]} {place[g][1]} 0 0>;" for g in sizes(Mr.values())], into=fea.dist)
@@ -820,7 +824,7 @@ def glyphs_and_rules(direction, shapes, buckets):
     hang({g: place[g] for g in Mcs}, Mrs)
     hang({g: place[g] for g in Cps}, Mcs)
     fea.attach(all_tiles, [(Cps, 0, 0)])
-    fea.attach(list(rest.values()), [(all_tiles, 0, 0)])
+    fea.attach(list(dict.fromkeys(rest.values())), [(all_tiles, 0, 0)])
     for names, down in ((ts, G.TEXT_DOWN), (tu, G.LINES_DOWN[0]), (tl, G.LINES_DOWN[1])):
         for n, g in names.items():
             fea.attach([g], [(Cps, -n * CHAR // 2, -down)])

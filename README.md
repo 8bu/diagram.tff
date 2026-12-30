@@ -196,7 +196,7 @@ Text can use printable ASCII except `"`, and Vietnamese letters.
 
 Entities, classes, flowchart nodes and states take a colour from a class of its name, with no `classDef` needed: `red` `orange` `amber` `yellow` `lime` `green` `emerald` `teal` `cyan` `sky` `blue` `indigo` `violet` `purple` `fuchsia` `pink` `rose` `gray` `slate`, and by meaning `success` (green), `warning` (amber), `danger` (red), `info` (sky), `muted` (gray) and `primary` (blue).
 
-`classDef`, `class` and `style` work too: the fill (else the stroke) becomes the nearest of the 19 colours, and a `classDef` of a colour's name replaces it. White keeps the default theme. Mermaid itself shows a colour only for a class with a `classDef`, so add one if the source is also read there. Sequence diagrams take no classes.
+`classDef`, `class` and `style` work too: the fill (else the stroke) becomes the nearest of the 19 colours, and a `classDef` of a colour's name replaces it. A flowchart or state node without a class takes the colours of Mermaid's default theme, and stays white if you ask for white (`fill:#fff`); in an ERD or class diagram, white keeps the theme colour. Mermaid itself shows a colour only for a class with a `classDef`, so add one if the source is also read there. Sequence diagrams take no classes.
 
 ### Sequence diagrams
 

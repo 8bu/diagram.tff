@@ -148,11 +148,11 @@ test("flowchart colours come from class names, classes and styles", () => {
     flow("a:::orange --> b:::amber", "c:::orange"));
   assert.equal(flow("a", "style a fill:#22c55e"), flow("a:::green"));
   assert.equal(flow("a", "classDef default fill:#2563eb"), flow("a:::blue"));
-  assert.equal(flow("a", "style a fill:#fff"), flow("a"));
+  assert.equal(flow("a", "style a fill:#fff"), "T" + flow("a"));
   // A `classDef` says what its class looks like; without a colour, the name does.
   assert.equal(flow("a:::red", "classDef red fill:#dcfce7"), flow("a:::green"));
   assert.equal(flow("a:::red", "classDef red stroke-width:4px"), flow("a:::red"));
-  assert.equal(flow("a:::red", "classDef red fill:#fff"), flow("a"));
+  assert.equal(flow("a:::red", "classDef red fill:#fff"), "T" + flow("a"));
 });
 
 test("a fill maps to the nearest palette colour", () => {
@@ -164,7 +164,7 @@ test("a fill maps to the nearest palette colour", () => {
     ["#000", "gray"], ["grey", "gray"]]) {
     assert.equal(near(fill), flow(`a:::${name}`), fill);
   }
-  assert.equal(near("#fdfdfd"), flow("a"));
+  assert.equal(near("#fdfdfd"), "T" + flow("a"));
 });
 
 test("an ERD takes the colours of a flowchart", () => {

@@ -184,7 +184,7 @@ def check(font, nodes, shapes=SHAPES):
     expected = []
     for i, node in enumerate(nodes):
         x, y = at(*centre[i])
-        tile = f"{node.shape}{G.bucket(node.label)}_{None if node.color is None else node.color - 1}"
+        tile = f"{node.shape}{G.bucket(node.label)}_{0 if node.color == 0 and node.shape not in G.PSEUDO else node.color or None}"
         expected += [(f"n_{tile}", x, y), (f"r_n_{tile}", x, y)]
         lines = node.label.split("\n")
         for line, down in zip(lines, [G.TEXT_DOWN] if len(lines) == 1 else G.LINES_DOWN):
@@ -346,7 +346,7 @@ def test_colors(font):
 
 
 def test_every_color(font):
-    check(font, chart(*(Node("a", "rect", (), color) for color in range(1, CLASSES + 1))))
+    check(font, chart(*(Node("a", "rect", (), color) for color in range(CLASSES + 1))))
 
 
 def test_longest_chain_and_longest_span(font):
@@ -418,7 +418,7 @@ def test_random(font):
 @pytest.mark.parametrize("text", [
     "A[x]",                                     # no terminator
     "B[x];",                                    # wrong letter
-    "TA[x];",                                   # no such colour
+    "UA[x];",                                   # no such colour
     "A[];",                                     # no label
     "A[x);",                                    # mismatched closer
     "A[x|0->>A];",                              # an edge from itself that does not run back

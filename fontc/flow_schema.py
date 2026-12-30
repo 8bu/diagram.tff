@@ -2,7 +2,7 @@
 
     A[label]Bd[label|0-->A]2Cr[two^lines|0.->A:label|0->><B];
 
-A node is an optional colour (a capital, `schema.CLASS_MARKS`), its letter, an optional shape letter (none:
+A node is an optional colour (a capital, `FLOW_MARKS`), its letter, an optional shape letter (none:
 a rectangle), and `[label cells]`; `^` breaks the label into two lines. A cell
 is one edge: `|`, its port on the target, its line style, its marker at the
 source and at the target, then `X` for an edge from the earlier node X, or `<X`
@@ -28,6 +28,7 @@ MAX_EDGE_LABEL = 8
 MAX_CROWDED_LABEL = 4     # of an edge into a node with more than CROWDED edges
 CROWDED = 4
 TEXT_CHARS = ERD_CHARS + '"'
+FLOW_MARKS = "T" + CLASS_MARKS  # the colour of a node in a string, by its number
 # A label cannot hold these: the string writes them as U+2200 on.
 ESCAPES = {c: chr(0x2200 + n) for n, c in enumerate("[]|^")}
 # The letter of each shape.
@@ -61,7 +62,7 @@ class Node:
     label: str                 # `\n` between two lines
     shape: str = "rect"
     edges: tuple[Edge, ...] = ()  # from earlier nodes
-    color: int | None = None   # 1-19: a class; None is the theme's white node
+    color: int | None = None   # 0: white; 1-19: a class; None: the theme's colours
     back: tuple[Edge, ...] = ()   # to this node or earlier ones
 
 
@@ -117,8 +118,8 @@ def validate(nodes, shapes=SHAPES):
             _check_text("node label", line, max_line)
         if node.shape not in shapes:
             raise FlowError(f"node {node.label!r} has unknown shape {node.shape!r}")
-        if node.color not in (None, *range(1, CLASSES + 1)):
-            raise FlowError(f"node {node.label!r} colour must be 1-{CLASSES}")
+        if node.color not in (None, *range(CLASSES + 1)):
+            raise FlowError(f"node {node.label!r} colour must be 0-{CLASSES}")
         if not all(0 <= e.node < i for e in node.edges):
             raise FlowError(f"node {node.label!r} must have edges from earlier nodes only")
         if not all(0 <= e.node <= i for e in node.back):
@@ -155,7 +156,7 @@ def parse(text, shapes=SHAPES):
     if not text.endswith(";"):
         raise FlowError("chart must end with ';'")
     shape_of = {letter: shape for shape, letter in shapes.items()}
-    node_at = re.compile(rf"([{CLASS_MARKS}]?)([A-X])([{''.join(shape_of)}]?)\[([^\[\]]*)\]")
+    node_at = re.compile(rf"([{FLOW_MARKS}]?)([A-X])([{''.join(shape_of)}]?)\[([^\[\]]*)\]")
     nodes, counts, at = [], {}, 0
     while at < len(text) - 1:
         found = node_at.match(text, at)
@@ -176,7 +177,7 @@ def parse(text, shapes=SHAPES):
             (back if part[5] else edges).append(
                 Edge(node, label_of, _STYLE_OF[part[2]], _MARKER_OF[part[3]], _MARKER_OF[part[4]], j))
         nodes.append(Node(label.replace("^", "\n").translate(_UNESCAPE), shape_of[found[3]], tuple(edges),
-                          CLASS_MARKS.index(found[1]) + 1 if found[1] else None, tuple(back)))
+                          FLOW_MARKS.index(found[1]) if found[1] else None, tuple(back)))
         at = found.end()
     validate(nodes, shapes)
     for target, m in counts.items():
@@ -198,5 +199,5 @@ def encode(nodes, shapes=SHAPES):
     for i, (letter, node) in enumerate(zip(LETTERS, nodes)):
         cells = ["^".join(escape(line) for line in node.label.split("\n"))]
         cells += [cell(e, i, False) for e in node.edges] + [cell(e, e.node, True) for e in node.back]
-        out.append(f"{CLASS_MARKS[node.color - 1] if node.color else ''}{letter}{shapes[node.shape]}[{'|'.join(cells)}]")
+        out.append(f"{'' if node.color is None else FLOW_MARKS[node.color]}{letter}{shapes[node.shape]}[{'|'.join(cells)}]")
     return "".join(out) + ";"

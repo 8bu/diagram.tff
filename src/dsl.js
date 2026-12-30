@@ -703,8 +703,8 @@ function drawChart(chart, direction) {
       ...edges.filter(e => e.back && e.source === name).map(e => cell(e, e.target)),
     ];
     const label = labels.get(name).map(escape).join("^");
-    const color = node.shape === "start" || node.shape === "end" ? null : node.color;  // the marks of `[*]` stay ink
-    return `${color ? COLOR_MARKS[color - 1] : ""}${NODE_LETTERS[i]}${FLOW_SHAPES[node.shape]}[${[label, ...cells].join("|")}]`;
+    const color = node.shape === "start" || node.shape === "end" ? null : node.color ?? null;  // the marks of `[*]` stay ink
+    return `${color === null ? "" : NODE_COLOR_MARKS[color]}${NODE_LETTERS[i]}${FLOW_SHAPES[node.shape]}[${[label, ...cells].join("|")}]`;
   }).join("") + ";";
   // How far the chart reaches from its baseline: `flow_geometry.Frame.length` for
   // a chart that runs up or down, the lowest node for one that runs across.
@@ -867,6 +867,8 @@ const escape = text =>
   text.replace(/[[\]|*:>;?@#!&+~=%^]/g, c => String.fromCharCode(0x2200 + MARKS.indexOf(c)));
 // A class colour is a capital, a theme colour a small letter (`schema.py`).
 const COLOR_MARKS = "ABCDEFGHIJKLMNOPQRSabcdefghijkl";
+// Of a flowchart node: 0 is white, then the class colours.
+const NODE_COLOR_MARKS = `T${COLOR_MARKS}`;
 const CARD_MARKS = { "o{": "", "||": "!", "o|": "&", "|{": "+" };  // at the key end
 const PARENT_MARKS = { "||": "", "o|": "?", "o{": "@", "|{": "#" };  // at the referenced end
 
