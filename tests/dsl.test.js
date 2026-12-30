@@ -7,10 +7,11 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { randomSource } from "./dsl.cases.js";
-import { compile } from "./dsl.js";
+import { compile } from "../src/dsl.js";
 
-const read = name => readFileSync(join(import.meta.dirname, name), "utf8");
-const golden = JSON.parse(read("golden.json"));
+const root = join(import.meta.dirname, "..");
+const read = name => readFileSync(join(root, name), "utf8");
+const golden = JSON.parse(read("tests/golden.json"));
 
 // The golden strings repeat neither the padding of a top-down string nor the
 // line breaks that give a text its height.
@@ -102,7 +103,7 @@ test("a classDef holds styles and nothing after them", () => {
 });
 
 test("the examples compile, to the strings the font tests use", () => {
-  const examples = readdirSync(join(import.meta.dirname, "examples")).filter(name => name.endsWith(".mmd"));
+  const examples = readdirSync(join(root, "examples")).filter(name => name.endsWith(".mmd"));
   for (const name of examples) compile(read(join("examples", name)));
   assert.equal(unpadded(compile(read("examples/ecommerce.mmd")).text), read("examples/ecommerce.erd").trim());
   assert.equal(unpadded(compile(read("examples/checkout.mmd")).text), read("examples/checkout.flow").trim());

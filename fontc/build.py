@@ -1,6 +1,6 @@
 """Compile the ERD fonts: GSUB computes the layout, GPOS places it.
 
-    uv run build.py   # build/{erDiagram,erDiagram-lr,classDiagram}.ttf, .woff2, demo pages and the playground
+    uv run -m fontc.build   # build/{erDiagram,erDiagram-lr,classDiagram}.ttf, .woff2, demo pages and the playground
 
 `erDiagram` lays ERDs out top to bottom (`erd_tb`), `erDiagram-lr` left to right
 (`erd_lr`). Both read the same string and draw it like Mermaid's default theme.
@@ -32,18 +32,18 @@ from types import SimpleNamespace
 
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-import erd_lr
-import erd_tb
-import flow_build
-import flow_geometry
-import seq_build
-from playground import write_playground
-import geometry as G
-from jsdsl import text_of
-from notation import CENTRE, CHILD_MULTIPLICITY, CLASS, ERD, PARENT_MULTIPLICITY
-from core import (BEND, BLACK, CHAR, FOREGROUND, OUT, ROOT, STRONG, THEME_FILL, THEME_STROKE, TINT, WHITE,
+from . import erd_lr
+from . import erd_tb
+from . import flow_build
+from . import flow_geometry
+from . import seq_build
+from web.playground import write_playground
+from . import geometry as G
+from .jsdsl import text_of
+from .notation import CENTRE, CHILD_MULTIPLICITY, CLASS, ERD, PARENT_MULTIPLICITY
+from .core import (BEND, BLACK, CHAR, FOREGROUND, OUT, ROOT, STRONG, THEME_FILL, THEME_STROKE, TINT, WHITE,
                   Features, Font, bend, compile_font, dashed, hline, knee, one, rect, text_outlines, vline)
-from schema import (CLASS_MARKS, CLASSES, COLORS, INK, LETTERS, MAX_FIELDS, MAX_REFS, MAX_TABLE_NAME, MAX_TABLES,
+from .schema import (CLASS_MARKS, CLASSES, COLORS, INK, LETTERS, MAX_FIELDS, MAX_REFS, MAX_TABLE_NAME, MAX_TABLES,
                     PAD_CHAR, THEME, escape)
 
 FONT = OUT / "erDiagram.ttf"

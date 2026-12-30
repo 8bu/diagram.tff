@@ -18,13 +18,13 @@ function fail(message, status = 1) {
 
 // A page the font itself draws: the string as text, and the font inside.
 function page({ font, text }) {
-  const file = join(import.meta.dirname, "build", FILES[font]);
+  const file = join(import.meta.dirname, "..", "build", FILES[font]);
   let data;
   try {
     data = readFileSync(file, "base64");
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    throw new Error(`${file} is missing: build the fonts with \`uv run build.py\``);
+    throw new Error(`${file} is missing: build the fonts with \`uv run -m fontc.build\``);
   }
   const style = css(font, `data:font/woff2;base64,${data}`);
   return `<!doctype html>

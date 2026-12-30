@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Write vendor/basecoat/: Basecoat UI (shadcn design without React), cut down to what
+# Write web/vendor/basecoat/: Basecoat UI (shadcn design without React), cut down to what
 # playground.html uses. A new component or class on the page goes in the lists below.
 # Needs Node and npm; serving the page needs neither.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-out=$PWD/vendor/basecoat
+out=$PWD/web/vendor/basecoat
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 

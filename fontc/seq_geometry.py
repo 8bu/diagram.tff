@@ -5,8 +5,8 @@ one row of height `ROW`, growing downward below the participant boxes, which are
 repeated under the last row. Nothing is measured or searched: a column and a row
 fix every position.
 """
-from core import CHAR
-from seq_schema import MAX_PARTICIPANTS, MAX_ROWS
+from .core import CHAR
+from .seq_schema import MAX_PARTICIPANTS, MAX_ROWS
 
 PITCH = 1400              # between lifelines
 HEAD = 360                # height of the boxes above the first row and below the last

@@ -1,6 +1,6 @@
 """Compile the sequence diagram font: GSUB reads the statements, GPOS places the rows.
 
-    uv run build.py            # also writes build/sequenceDiagram.ttf, .woff2 and its demo page
+    uv run -m fontc.build   # also writes build/sequenceDiagram.ttf, .woff2 and its demo page
 
 Every glyph is a zero-advance mark. An outline holds its own x, since a column
 fixes it; a row's glyphs hang from the row's counter glyph, which GPOS drops to
@@ -12,11 +12,11 @@ every row, which then draws that many lifelines. Glyph order in the shaped run:
 """
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-import seq_geometry as G
-from jsdsl import text_of
-from core import (BLACK, CHAR, LINE, OUT, PALETTE, ROOT, WHITE, Features, Font, compile_font, composite, dashed,
+from . import seq_geometry as G
+from .jsdsl import text_of
+from .core import (BLACK, CHAR, LINE, OUT, PALETTE, ROOT, WHITE, Features, Font, compile_font, composite, dashed,
                   hline, knee, rect, text_outlines, vline)
-from seq_schema import (ARROWS, KINDS, LETTERS, MAX_DEPTH, MAX_MESSAGE, MAX_PARTICIPANTS, MAX_ROWS, MAX_TITLE,
+from .seq_schema import (ARROWS, KINDS, LETTERS, MAX_DEPTH, MAX_MESSAGE, MAX_PARTICIPANTS, MAX_ROWS, MAX_TITLE,
                         SIDES, TEXT_CHARS)
 
 FONT = OUT / "sequenceDiagram.ttf"

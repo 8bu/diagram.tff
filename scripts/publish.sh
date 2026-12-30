@@ -32,7 +32,7 @@ published=$(git ls-remote --tags origin "refs/tags/$dist")
 
 fonts=(erDiagram erDiagram-lr flowchart flowchart-bt flowchart-lr flowchart-rl sequenceDiagram
     stateDiagram stateDiagram-bt stateDiagram-lr stateDiagram-rl classDiagram)
-assets=(dsl.js LICENSE assets/OFL.txt)
+assets=(src/dsl.js LICENSE assets/OFL.txt)
 for font in "${fonts[@]}"; do
     assets+=("build/$font.woff2" "build/$font.ttf")
 done
@@ -56,7 +56,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/tree"
 git archive "$commit" | tar -x -C "$work/tree"
-(cd "$work/tree" && uv run build.py && uv run pytest -q)
+(cd "$work/tree" && uv run -m fontc.build && uv run pytest -q)
 
 (cd "$work/tree" && gh release upload "$tag" "${assets[@]}" --clobber --repo "$repo")
 
@@ -64,7 +64,7 @@ if [[ -z $published ]]; then
     # A commit on top of the release that holds only dist/, made in an index of its own:
     # no branch, and no built file in the working tree.
     export GIT_INDEX_FILE=$work/index
-    files=(dsl.js LICENSE assets/OFL.txt)
+    files=(src/dsl.js LICENSE assets/OFL.txt)
     for font in "${fonts[@]}"; do
         files+=("build/$font.woff2")
     done

@@ -4,11 +4,11 @@ import subprocess
 from functools import cache
 from pathlib import Path
 
-from schema import Field, Table
+from .schema import Field, Table
 
 _SERVE = """
 import { createInterface } from "node:readline";
-import * as dsl from "./dsl.js";
+import * as dsl from "./src/dsl.js";
 const calls = {
   compile: source => dsl.compile(source).text,
   error: source => { try { dsl.compile(source); return null; } catch (e) { return { line: e.line, error: e.message }; } },
@@ -33,7 +33,7 @@ for await (const line of createInterface({ input: process.stdin })) {
 @cache
 def _node():
     # It exits when its input closes, with this process.
-    return subprocess.Popen(["node", "--input-type=module", "-e", _SERVE], cwd=Path(__file__).parent,
+    return subprocess.Popen(["node", "--input-type=module", "-e", _SERVE], cwd=Path(__file__).parent.parent,
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
 

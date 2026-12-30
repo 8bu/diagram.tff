@@ -7,9 +7,9 @@ the box's edge, offset across the line; `at` turns that into glyph coordinates.
 import math
 from dataclasses import dataclass
 
-import geometry as G
-from core import BLACK, CHAR, PALETTE, THEME_FILL, THEME_STROKE, WHITE
-from schema import CARDS, MAX_FIELD_NAME, PARENTS, TEXT_CHARS
+from . import geometry as G
+from .core import BLACK, CHAR, PALETTE, THEME_FILL, THEME_STROKE, WHITE
+from .schema import CARDS, MAX_FIELD_NAME, PARENTS, TEXT_CHARS
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,6 @@
 """Compile the flowchart and state diagram fonts: GSUB computes the layout, GPOS places it.
 
-    uv run build.py   # also writes build/{flowchart,stateDiagram}{,-bt,-lr,-rl}.ttf, .woff2 and demo pages
+    uv run -m fontc.build   # also writes build/{flowchart,stateDiagram}{,-bt,-lr,-rl}.ttf, .woff2 and demo pages
 
 A state diagram is a chart with other shapes: its states are rounded nodes, and
 its pseudostates are drawn as `flow_geometry.PSEUDO` has them.
@@ -28,13 +28,13 @@ from concurrent.futures import ProcessPoolExecutor
 
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-import flow_geometry as G
-from core import (BEND, BLACK, CHAR, LINE, OUT, PALETTE, ROOT, STRONG, TINT, WHITE, Features, Font,
+from . import flow_geometry as G
+from .core import (BEND, BLACK, CHAR, LINE, OUT, PALETTE, ROOT, STRONG, TINT, WHITE, Features, Font,
                   Registers, bend, compile_font, dashed, hline, one, rect, text_outlines, vline)
-from flow_schema import (ESCAPES, LETTERS, MAX_EDGE_LABEL, MAX_EDGES, MAX_LINE, MAX_NODES, MARKERS, PORT_CODES,
+from .flow_schema import (ESCAPES, LETTERS, MAX_EDGE_LABEL, MAX_EDGES, MAX_LINE, MAX_NODES, MARKERS, PORT_CODES,
                          PORTS, SHAPES, STYLES, TEXT_CHARS, state_shapes)
-from jsdsl import text_of
-from schema import CLASS_MARKS, CLASSES, PAD_CHAR
+from .jsdsl import text_of
+from .schema import CLASS_MARKS, CLASSES, PAD_CHAR
 
 KINDS = ("flowchart", "stateDiagram")
 FAMILIES = {(kind, d): kind if d == "TD" else f"{kind} {d}" for kind in KINDS for d in G.DIRECTIONS}

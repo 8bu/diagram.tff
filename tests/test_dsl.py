@@ -4,13 +4,13 @@ import json
 import subprocess
 from pathlib import Path
 
-import flow_schema
-import geometry as G
-import schema
-from jsdsl import call
-from notation import CLASS_CHARS, MAX_MULTIPLICITY
+from fontc import flow_schema
+from fontc import geometry as G
+from fontc import schema
+from fontc.jsdsl import call
+from fontc.notation import CLASS_CHARS, MAX_MULTIPLICITY
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).parent.parent
 
 
 def test_node():
@@ -19,7 +19,7 @@ def test_node():
 
 
 def test_golden_strings_are_in_the_grammar():
-    for case in json.loads((ROOT / "golden.json").read_text(encoding="utf-8"))["cases"]:
+    for case in json.loads((ROOT / "tests" / "golden.json").read_text(encoding="utf-8"))["cases"]:
         if "text" in case:
             if case["font"].startswith("flowchart"):
                 flow_schema.parse(case["text"].rstrip(schema.PAD_CHAR))

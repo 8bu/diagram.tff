@@ -10,7 +10,7 @@
 
 Mermaid-compatible diagrams, drawn by a font.
 
-A small compiler, `dsl.js`, turns a subset of Mermaid into a string. A font built by this repository draws that string as an entity relationship diagram, a flowchart, a sequence diagram, a state diagram or a class diagram. The page that shows it needs no JavaScript, SVG or layout engine.
+A small compiler, `src/dsl.js`, turns a subset of Mermaid into a string. A font built by this repository draws that string as an entity relationship diagram, a flowchart, a sequence diagram, a state diagram or a class diagram. The page that shows it needs no JavaScript, SVG or layout engine.
 
 Both pictures below are text in a web page, drawn by these fonts:
 
@@ -25,7 +25,7 @@ You need [uv](https://docs.astral.sh/uv/) (it can install Python 3.13) and Node 
 ```sh
 git clone https://github.com/8bu/diagram.tff.git
 cd diagram.tff
-uv run build.py      # builds the fonts and the playground in build/; about 2 minutes
+uv run -m fontc.build   # builds the fonts and the playground in build/; about 2 minutes
 python3 -m http.server -d build --bind 127.0.0.1 8765
 ```
 
@@ -54,7 +54,7 @@ Paste the string as it is. It holds non-breaking spaces and, with `word-break: k
 Without the playground, one command writes a page with the diagram and its font inside:
 
 ```sh
-node cli.js render examples/sign-in.mmd --html -o sign-in.html
+node src/cli.js render examples/sign-in.mmd --html -o sign-in.html
 ```
 
 ## Diagram types
@@ -256,22 +256,22 @@ The text of a diagram is monospace (JetBrains Mono). The layout is simpler than 
 
 ## Command line
 
-`cli.js` needs Node 22.3 or later, no browser and no npm packages.
+`src/cli.js` needs Node 22.3 or later, no browser and no npm packages.
 
 ```sh
-node cli.js check examples/ecommerce.mmd                    # silent, or the line that is wrong
-node cli.js render examples/ecommerce.mmd                   # the string on stdout, the font name on stderr
-node cli.js render examples/ecommerce.mmd -o shop.txt       # the string in a file
-node cli.js render examples/ecommerce.mmd --html -o shop.html   # a page with the font inside
-echo 'flowchart LR; a --> b' | tr ';' '\n' | node cli.js render -   # from stdin
+node src/cli.js check examples/ecommerce.mmd                    # silent, or the line that is wrong
+node src/cli.js render examples/ecommerce.mmd                   # the string on stdout, the font name on stderr
+node src/cli.js render examples/ecommerce.mmd -o shop.txt       # the string in a file
+node src/cli.js render examples/ecommerce.mmd --html -o shop.html   # a page with the font inside
+echo 'flowchart LR; a --> b' | tr ';' '\n' | node src/cli.js render -   # from stdin
 ```
 
 `--html` reads the font from `build/`, so build first. A source error exits with status 1, wrong usage with status 2.
 
-In JavaScript, `dsl.js` is an ES module without dependencies:
+In JavaScript, `src/dsl.js` is an ES module without dependencies:
 
 ```js
-import { compile, css } from "./dsl.js";
+import { compile, css } from "./src/dsl.js";
 
 const { font, text } = compile("erDiagram\n  users ||--o{ posts : writes");
 const style = css(font, "erDiagram.woff2");  // the @font-face and the class
@@ -282,8 +282,8 @@ const style = css(font, "erDiagram.woff2");  // the @font-face and the class
 ## Build from source
 
 ```sh
-uv run build.py                       # all fonts, demo pages and the playground, in build/
-uv run playground.py                  # only the playground, after a change to the page or dsl.js
+uv run -m fontc.build                # all fonts, demo pages and the playground, in build/
+uv run -m web.playground              # only the playground, after a change to the page or src/dsl.js
 uv run playwright install chromium webkit    # once, for the tests
 uv run pytest -q                      # after a build; also runs the Node tests
 ```
@@ -296,7 +296,7 @@ The compiler checks the source and writes one line of text that lists the boxes,
 
 The font does the rest with OpenType shaping. Lookups (GSUB and GPOS) read the string, assign each box a rank, count the rows and the lines, and then replace and move glyphs: box pieces, line segments, corners, markers and letters. Line breaks at the end of the string give the element the height of the drawing, which reaches below the first line of text. Colour comes from the font's `COLR` table; the CSS `color` sets the text colour.
 
-The Python files (`build.py`, `*_build.py`, `erd_*.py`) generate those lookups from the limits above. The limits exist because a font has a fixed number of glyphs and lookups.
+The Python package `fontc/` (`build.py`, `*_build.py`, `erd_*.py`) generates those lookups from the limits above. The limits exist because a font has a fixed number of glyphs and lookups.
 
 ## Roadmap
 
@@ -312,7 +312,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHA
 2. Merging it creates the tag `vX.Y.Z` and the GitHub Release. CI builds nothing.
 3. The maintainer then runs `scripts/publish.sh` to see the plan and `scripts/publish.sh --yes` to carry it out. It builds and tests the tag, uploads the fonts, `dsl.js` and licences to the release, and pushes the tag `dist-vX.Y.Z` with `dist/` for jsDelivr.
 
-A published font is at `https://cdn.jsdelivr.net/gh/8bu/diagram.tff@dist-vX.Y.Z/dist/flowchart.woff2`. After step 3, run `uv run playground.py`: **CSS** in the playground then points there, for as long as the compiler and the fonts are those of that release.
+A published font is at `https://cdn.jsdelivr.net/gh/8bu/diagram.tff@dist-vX.Y.Z/dist/flowchart.woff2`. After step 3, run `uv run -m web.playground`: **CSS** in the playground then points there, for as long as the compiler and the fonts are those of that release.
 
 ## Licences
 
@@ -320,6 +320,6 @@ The source code is under the MIT License, Copyright (c) 2026 8bu.dev ([LICENSE](
 
 The built fonts, also those inside the demo pages, are modified versions of [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and are under the SIL Open Font License 1.1 only ([assets/OFL.txt](assets/OFL.txt)). Keep that file with the fonts when you share them. JetBrains Mono is a trademark of JetBrains s.r.o.; JetBrains does not endorse this project.
 
-The playground's controls are Basecoat UI, with Tailwind CSS base styles and Lucide icons ([vendor/basecoat/LICENSE.md](vendor/basecoat/LICENSE.md)).
+The playground's controls are Basecoat UI, with Tailwind CSS base styles and Lucide icons ([web/vendor/basecoat/LICENSE.md](web/vendor/basecoat/LICENSE.md)).
 
 Made by [8bu.dev](https://8bu.dev).

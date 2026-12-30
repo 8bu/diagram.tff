@@ -1,6 +1,6 @@
 """Shape schemas with native HarfBuzz and compare with an independent layout.
 
-Run `uv run build.py` first, then `uv run pytest -q`.
+Run `uv run -m fontc.build` first, then `uv run pytest -q`.
 """
 import itertools
 import math
@@ -13,15 +13,15 @@ import pytest
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-import geometry as G
-from build import FONT, FONT_LR
-from core import BEND
-from jsdsl import compile_source, separate_ports
-from schema import (EMPTY_ROW, PARENTS, CARDS, CLASSES, COLORS, LETTERS, MAX_COMMENT, MAX_FIELD_NAME, MAX_FIELDS, MAX_INCOMING, MAX_LABEL, MAX_REFS, MAX_TABLE_NAME,
+from fontc import geometry as G
+from fontc.build import FONT, FONT_LR
+from fontc.core import BEND
+from fontc.jsdsl import compile_source, separate_ports
+from fontc.schema import (EMPTY_ROW, PARENTS, CARDS, CLASSES, COLORS, LETTERS, MAX_COMMENT, MAX_FIELD_NAME, MAX_FIELDS, MAX_INCOMING, MAX_LABEL, MAX_REFS, MAX_TABLE_NAME,
                     MAX_TABLES, MAX_TYPE, TEXT_CHARS, THEME, VIETNAMESE, Field, SchemaError, label_limit,
                     Table, encode, parse)
 
-EXAMPLE = (Path(__file__).parent / "examples" / "ecommerce.erd").read_text().strip()
+EXAMPLE = (Path(__file__).parent.parent / "examples" / "ecommerce.erd").read_text().strip()
 
 
 @pytest.fixture(scope="module", params=["tb", "lr"])
@@ -510,7 +510,7 @@ def test_example(font):
 def test_top_down_example_has_no_crossing(font):
     if font[3] != "tb":
         pytest.skip("top-down only")
-    text = compile_source((Path(__file__).parent / "examples" / "ecommerce.mmd").read_text())
+    text = compile_source((Path(__file__).parent.parent / "examples" / "ecommerce.mmd").read_text())
     paths = check_routing(font, parse(text), shape(font, text)[0])
     across = [(k, b) for k, path in enumerate(paths) for b in path if b[2] - b[0] > 60]
     down = [(k, b) for k, path in enumerate(paths) for b in path if b[3] - b[1] > 60]

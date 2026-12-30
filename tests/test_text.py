@@ -1,7 +1,7 @@
 """The copied text in a page of its own: its height, its padding, and that the
 text, the CSS and the font file the playground hands out draw what it shows.
 
-Run `uv run build.py` and, once, `uv run playwright install chromium webkit` first.
+Run `uv run -m fontc.build` and, once, `uv run playwright install chromium webkit` first.
 """
 import base64
 import functools
@@ -14,9 +14,9 @@ import threading
 import pytest
 from playwright.sync_api import sync_playwright
 
-from jsdsl import call, compile_source, padded
-from playground import FONTS, OUT, ROOT
-from schema import LETTERS, Field, encode
+from fontc.jsdsl import call, compile_source, padded
+from web.playground import FONTS, OUT, ROOT
+from fontc.schema import LETTERS, Field, encode
 from test_font import ID, table
 
 # The box of the pixels that are not white, and the share of them that a second

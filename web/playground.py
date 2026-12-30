@@ -1,8 +1,8 @@
 """Write the playground, a static page: `build/index.html`, beside `dsl.js`, the fonts and Basecoat.
 
-    uv run playground.py    # after a change to the page, the examples or dsl.js
+    uv run -m web.playground    # after a change to the page, the examples or dsl.js
 
-`uv run build.py` does it too.
+`uv run -m fontc.build` does it too.
 """
 import html
 import json
@@ -10,11 +10,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from core import ICONS
+from fontc.core import ICONS
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).parent.parent
 OUT = ROOT / "build"
-VENDOR = ROOT / "vendor" / "basecoat"  # written by scripts/vendor-ui.sh
+VENDOR = ROOT / "web" / "vendor" / "basecoat"  # written by scripts/vendor-ui.sh
 FONTS = {"erDiagram": "erDiagram.woff2", "erDiagram LR": "erDiagram-lr.woff2", "flowchart": "flowchart.woff2",
          "flowchart BT": "flowchart-bt.woff2", "flowchart LR": "flowchart-lr.woff2",
          "flowchart RL": "flowchart-rl.woff2", "stateDiagram": "stateDiagram.woff2",
@@ -30,8 +30,8 @@ def cdn(root=ROOT):
     tag = f"dist-v{version}"
     ran = lambda *args: subprocess.run(["git", *args], cwd=root, capture_output=True).returncode == 0
     published = ran("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}") and ran(
-        "diff", "--quiet", f"v{version}", "--", "dsl.js", "*.py", "assets/*.ttf",
-        ":!test_*.py", ":!playground.py", ":!jsdsl.py")
+        "diff", "--quiet", f"v{version}", "--", "src/dsl.js", "fontc", "assets/*.ttf",
+        ":!fontc/jsdsl.py")
     return f"https://cdn.jsdelivr.net/gh/8bu/diagram.tff@{tag}/dist/" if published else ""
 
 
@@ -45,11 +45,11 @@ def write_playground():
         templates.append(f'<template data-example="{html.escape(path.stem)}" data-title="{html.escape(title)}" '
                          f'data-note="{html.escape(note)}">{html.escape(source)}</template>')
     fonts = {family: (OUT / file).stat().st_size for family, file in FONTS.items()}
-    page = (ROOT / "playground.html").read_text(encoding="utf-8")
+    page = (ROOT / "web" / "playground.html").read_text(encoding="utf-8")
     page = page.replace("<!--icons-->", ICONS).replace("<!--examples-->", "\n".join(templates)).replace("/*fonts*/", json.dumps(fonts))
     page = page.replace("/*cdn*/", json.dumps(cdn()))
     (OUT / "index.html").write_text(page, encoding="utf-8")
-    for file in (ROOT / "dsl.js", ROOT / "assets" / "OFL.txt", ROOT / "assets" / "wordmark.png",
+    for file in (ROOT / "src" / "dsl.js", ROOT / "assets" / "OFL.txt", ROOT / "assets" / "wordmark.png",
                  *(ROOT / "assets" / name for name in ("favicon.svg", "favicon-32.png", "apple-touch-icon.png")),
                  *VENDOR.iterdir()):
         shutil.copyfile(file, OUT / file.name)

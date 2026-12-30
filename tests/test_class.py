@@ -1,6 +1,6 @@
 """Shape class diagrams with native HarfBuzz: every member, marker and
 multiplicity, the lines of each compartment, and nothing over anything else.
-The layout itself is the ERD's (`test_font`). Run `uv run build.py` first."""
+The layout itself is the ERD's (`test_font`). Run `uv run -m fontc.build` first."""
 import random
 from collections import Counter
 
@@ -8,10 +8,10 @@ import pytest
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-from build import FONT_CLASS
-from core import ROOT
-from jsdsl import call, compile_source
-from notation import CLASS_CARDS, CLASS_PARENTS
+from fontc.build import FONT_CLASS
+from fontc.core import ROOT
+from fontc.jsdsl import call, compile_source
+from fontc.notation import CLASS_CARDS, CLASS_PARENTS
 from test_font import contours, shape
 
 # Relation arrows as Mermaid writes them, with the marker of each end.

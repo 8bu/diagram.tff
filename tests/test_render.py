@@ -5,8 +5,8 @@ the one the other tests use: lines stepped sideways or lost their horizontal
 run there alone. So the expected lines come from native HarfBuzz, whose layout
 the other tests check, and the pixels from the browser.
 
-Run `uv run build.py` and, once, `uv run playwright install chromium` first.
-That is Chromium 161; `uv run --with playwright==1.65.0 pytest test_render.py`
+Run `uv run -m fontc.build` and, once, `uv run playwright install chromium` first.
+That is Chromium 161; `uv run --with playwright==1.65.0 pytest tests/test_render.py`
 draws in Chromium 158.
 """
 import base64
@@ -18,15 +18,15 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from playwright.sync_api import sync_playwright
 
-import geometry as G
-from build import FONT, FONT_CLASS, FONT_LR
-from flow_build import FONTS as FLOW_FONTS, STATE_FONTS
-from seq_build import FONT as SEQ_FONT
-from seq_schema import encode as encode_sequence
-from core import LINE, ROOT
-from flow_schema import encode as encode_flow, state_shapes
-from jsdsl import call, compile_source, padded, padded_flow, separate_ports
-from schema import PAD_CHAR, Field, SchemaError, encode
+from fontc import geometry as G
+from fontc.build import FONT, FONT_CLASS, FONT_LR
+from fontc.flow_build import FONTS as FLOW_FONTS, STATE_FONTS
+from fontc.seq_build import FONT as SEQ_FONT
+from fontc.seq_schema import encode as encode_sequence
+from fontc.core import LINE, ROOT
+from fontc.flow_schema import encode as encode_flow, state_shapes
+from fontc.jsdsl import call, compile_source, padded, padded_flow, separate_ports
+from fontc.schema import PAD_CHAR, Field, SchemaError, encode
 from test_flow import random_nodes
 from test_seq import random_diagram
 from test_class import random_classes

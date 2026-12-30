@@ -1,7 +1,7 @@
 """Shape flowcharts with native HarfBuzz and compare with an independent layout.
 
 The reference draws every edge as a polyline of its own; the ink of the font
-must cover those lines and nothing else. Run `uv run build.py` first, then
+must cover those lines and nothing else. Run `uv run -m fontc.build` first, then
 `uv run pytest -q`.
 """
 import random
@@ -13,17 +13,17 @@ import pytest
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-import flow_geometry as G
-from core import BEND, LINE
-from flow_build import FONTS
-from flow_schema import (CROWDED, MARKERS, MAX_CROWDED_LABEL, MAX_EDGE_LABEL, MAX_EDGES, MAX_INCOMING, MAX_LINE,
+from fontc import flow_geometry as G
+from fontc.core import BEND, LINE
+from fontc.flow_build import FONTS
+from fontc.flow_schema import (CROWDED, MARKERS, MAX_CROWDED_LABEL, MAX_EDGE_LABEL, MAX_EDGES, MAX_INCOMING, MAX_LINE,
                          MAX_NODES, SHAPES, STYLES, TEXT_CHARS, Edge, FlowError, Node, edges_of, encode, incoming,
                          parse, with_ports)
-from jsdsl import padded_flow
-from schema import CLASSES
+from fontc.jsdsl import padded_flow
+from fontc.schema import CLASSES
 from test_font import contours, shape
 
-EXAMPLE = (Path(__file__).parent / "examples" / "checkout.flow").read_text().strip()
+EXAMPLE = (Path(__file__).parent.parent / "examples" / "checkout.flow").read_text().strip()
 
 
 @pytest.fixture(scope="module", params=G.DIRECTIONS)

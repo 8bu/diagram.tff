@@ -13,9 +13,9 @@ The shaped run starts with a spine of registers per rank, which finds each
 rank's width, height and lane count and sums them into its top row. Each table
 and each foreign key then copies the values it needs and turns them into glyphs.
 """
-import geometry as G
-from core import BEND, BLACK, Registers, hline, num, vline
-from schema import MAX_FIELDS, MAX_INCOMING, MAX_LABEL, MAX_REFS, MAX_TABLES
+from . import geometry as G
+from .core import BEND, BLACK, Registers, hline, num, vline
+from .schema import MAX_FIELDS, MAX_INCOMING, MAX_LABEL, MAX_REFS, MAX_TABLES
 
 ASCENT = G.TB_ASCENT
 LINK_ROWS = False  # lines meet table edges

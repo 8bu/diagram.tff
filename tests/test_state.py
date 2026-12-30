@@ -1,5 +1,5 @@
 """Shape state diagrams with native HarfBuzz and compare with the flowcharts'
-independent layout (`test_flow`). Run `uv run build.py` first."""
+independent layout (`test_flow`). Run `uv run -m fontc.build` first."""
 import random
 import re
 from dataclasses import replace
@@ -8,11 +8,11 @@ import pytest
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-import flow_geometry as G
-from core import ROOT
-from flow_build import STATE_FONTS
-from flow_schema import CROWDED, Edge, Node, parse, state_shapes, with_ports
-from jsdsl import compile_source
+from fontc import flow_geometry as G
+from fontc.core import ROOT
+from fontc.flow_build import STATE_FONTS
+from fontc.flow_schema import CROWDED, Edge, Node, parse, state_shapes, with_ports
+from fontc.jsdsl import compile_source
 from test_flow import check, random_nodes
 
 

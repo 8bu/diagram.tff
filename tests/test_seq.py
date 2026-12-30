@@ -1,6 +1,6 @@
 """Shape sequence diagrams with native HarfBuzz and compare with an independent layout.
 
-Run `uv run build.py` first, then `uv run pytest -q`.
+Run `uv run -m fontc.build` first, then `uv run pytest -q`.
 """
 import random
 from pathlib import Path
@@ -9,16 +9,16 @@ import pytest
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-import seq_geometry as G
-from core import CHAR
-from jsdsl import call, compile_source
-from seq_build import FONT
-from seq_schema import (ARROWS, KINDS, MAX_DEPTH, MAX_MESSAGE, MAX_NAME, MAX_NOTE, MAX_PARTICIPANTS,
+from fontc import seq_geometry as G
+from fontc.core import CHAR
+from fontc.jsdsl import call, compile_source
+from fontc.seq_build import FONT
+from fontc.seq_schema import (ARROWS, KINDS, MAX_DEPTH, MAX_MESSAGE, MAX_NAME, MAX_NOTE, MAX_PARTICIPANTS,
                         MAX_ROWS, MAX_TITLE, TEXT_CHARS, Diagram, Divider, End, Frame, Message, Note, Participant,
                         SequenceError, encode, parse)
 from test_font import contours, shape
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).parent.parent
 EXAMPLE = (ROOT / "examples" / "login.sequence").read_text(encoding="utf-8").strip()
 
 

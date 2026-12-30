@@ -23,7 +23,7 @@ import re
 import string
 from dataclasses import dataclass
 
-from schema import VIETNAMESE
+from .schema import VIETNAMESE
 
 LETTERS = "ABCDEFGH"
 MAX_PARTICIPANTS = len(LETTERS)

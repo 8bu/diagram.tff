@@ -19,6 +19,8 @@ dev = [
 
 [tool.pytest.ini_options]
 addopts = "-n auto"  # the flowchart layouts and the browser tests take minutes on one core
+testpaths = ["tests"]
+pythonpath = ["."]  # `fontc` and `web`
 
 [tool.uv]
 package = false

@@ -1,4 +1,4 @@
-// node --test. The --html test needs the built fonts: uv run build.py.
+// node --test. The --html test needs the built fonts: uv run -m fontc.build.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -6,14 +6,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
-import { compile } from "./dsl.js";
+import { compile } from "../src/dsl.js";
 
-const read = name => readFileSync(join(import.meta.dirname, name), "utf8");
+const root = join(import.meta.dirname, "..");
+const read = name => readFileSync(join(root, name), "utf8");
 const folder = mkdtempSync(join(tmpdir(), "diagramtff-"));
 after(() => rmSync(folder, { recursive: true }));
 
-const run = (args, input) => spawnSync(process.execPath, [join(import.meta.dirname, "cli.js"), ...args],
-  { cwd: import.meta.dirname, input, encoding: "utf8", maxBuffer: 1 << 26 });
+const run = (args, input) => spawnSync(process.execPath, [join(root, "src", "cli.js"), ...args],
+  { cwd: root, input, encoding: "utf8", maxBuffer: 1 << 26 });
 const ok = (args, input) => {
   const { status, stdout, stderr } = run(args, input);
   assert.deepEqual([status, stderr], [0, ""]);

@@ -16,7 +16,7 @@ The font does not check any of this: validate before shaping.
 import re
 from dataclasses import dataclass, replace
 
-from schema import CLASS_MARKS, CLASSES, TEXT_CHARS as ERD_CHARS
+from .schema import CLASS_MARKS, CLASSES, TEXT_CHARS as ERD_CHARS
 
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWX"
 MAX_NODES = len(LETTERS)  # more of either does not fit a font's GSUB lookup list

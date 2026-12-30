@@ -3,9 +3,9 @@
 Lines use the gutters between columns and the highway lanes above all tables.
 Glyph order of one foreign key: fk sr dr ch Do h2 cm c So h1 a b
 """
-import geometry as G
-from core import BEND, BLACK, hline, one, vline
-from schema import MAX_FIELDS, MAX_REFS, PARENTS
+from . import geometry as G
+from .core import BEND, BLACK, hline, one, vline
+from .schema import MAX_FIELDS, MAX_REFS, PARENTS
 
 ASCENT = G.ASCENT
 LINK_ROWS = True  # lines meet key rows: the first relationship without a field, the header

@@ -1,13 +1,13 @@
 """`build/` holds the whole playground: the page, the compiler, the fonts and Basecoat.
-Run `uv run build.py` first."""
+Run `uv run -m fontc.build` first."""
 import json
 import re
 import subprocess
 from pathlib import Path
 
-from playground import cdn
+from web.playground import cdn
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).parent.parent
 BUILD = ROOT / "build"
 
 
@@ -26,14 +26,15 @@ def test_build_holds_all_the_page_loads():
                                                     "basecoat.css", "basecoat.min.js", "tabs.min.js",
                                                     "favicon.svg", "favicon-32.png", "apple-touch-icon.png"}
     assert all((BUILD / "".join(found)).is_file() for found in loaded)
-    assert (BUILD / "dsl.js").read_bytes() == (ROOT / "dsl.js").read_bytes()
+    assert (BUILD / "dsl.js").read_bytes() == (ROOT / "src" / "dsl.js").read_bytes()
 
 
 def test_css_names_the_cdn_only_for_published_fonts(tmp_path):
     git = lambda *args: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=tmp_path,
                                        check=True, capture_output=True)
     (tmp_path / "package.json").write_text(json.dumps({"version": "1.2.3"}))
-    (tmp_path / "dsl.js").write_text("one")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "dsl.js").write_text("one")
     git("init", "-q")
     git("add", ".")
     git("commit", "-qm", "release")
@@ -41,5 +42,5 @@ def test_css_names_the_cdn_only_for_published_fonts(tmp_path):
     assert cdn(tmp_path) == ""  # released, not published
     git("tag", "dist-v1.2.3")
     assert cdn(tmp_path) == "https://cdn.jsdelivr.net/gh/8bu/diagram.tff@dist-v1.2.3/dist/"
-    (tmp_path / "dsl.js").write_text("two")
+    (tmp_path / "src" / "dsl.js").write_text("two")
     assert cdn(tmp_path) == ""  # its strings may need other fonts

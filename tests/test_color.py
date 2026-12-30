@@ -1,15 +1,15 @@
 """Every colour glyph has both a paint graph and the same plain layers.
 
 Without the graph Firefox takes gigabytes to draw the glyph; without the layers
-WebKit draws it without colour. Run `uv run build.py` first.
+WebKit draws it without colour. Run `uv run -m fontc.build` first.
 """
 import pytest
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.otTables import PaintFormat
 
-from build import FONT, FONT_LR
-from flow_build import FONTS as FLOW_FONTS
-from seq_build import FONT as SEQ_FONT
+from fontc.build import FONT, FONT_LR
+from fontc.flow_build import FONTS as FLOW_FONTS
+from fontc.seq_build import FONT as SEQ_FONT
 
 
 def graph_layers(table, paint):

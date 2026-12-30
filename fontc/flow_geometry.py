@@ -14,8 +14,8 @@ beside the middle of the node, at `stem`.
 """
 import math
 
-from core import LINE_HEIGHT
-from flow_schema import MAX_NODES
+from .core import LINE_HEIGHT
+from .flow_schema import MAX_NODES
 
 DIRECTIONS = ("TD", "BT", "LR", "RL")
 RANKS = MAX_NODES

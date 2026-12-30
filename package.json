@@ -7,11 +7,11 @@
   "author": { "name": "8bu.dev", "url": "https://8bu.dev" },
   "homepage": "https://8bu.dev",
   "type": "module",
-  "bin": { "diagramtff": "cli.js" },
-  "exports": { ".": "./dsl.js" },
+  "bin": { "diagramtff": "src/cli.js" },
+  "exports": { ".": "./src/dsl.js" },
   "files": [
-    "cli.js",
-    "dsl.js",
+    "src/cli.js",
+    "src/dsl.js",
     "build/erDiagram.woff2",
     "build/erDiagram-lr.woff2",
     "build/flowchart.woff2",
@@ -27,7 +27,7 @@
     "assets/OFL.txt"
   ],
   "scripts": {
-    "prepack": "uv run build.py",
+    "prepack": "uv run -m fontc.build",
     "test": "node --test"
   },
   "engines": { "node": ">=22.3" }

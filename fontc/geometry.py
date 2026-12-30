@@ -9,8 +9,8 @@ lanes above all tables. Top to bottom, they sit in rows by rank; lines only use
 the gutters between columns and the lane band above each rank. So a line can
 never enter a table.
 """
-from core import CHAR
-from schema import MAX_FIELDS, MAX_FIELD_NAME, MAX_LABEL, MAX_REFS, MAX_TABLES, MAX_TYPE
+from .core import CHAR
+from .schema import MAX_FIELDS, MAX_FIELD_NAME, MAX_LABEL, MAX_REFS, MAX_TABLES, MAX_TYPE
 
 SCALE = 0.5               # font units per design unit of the ERD fonts
 ROW = 170
