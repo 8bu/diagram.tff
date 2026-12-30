@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   release-please:
-    # The repo's own runner while private; GitHub's once public, where forks could reach it.
-    runs-on: ${{ github.event.repository.private && 'diagram-tff' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v5
