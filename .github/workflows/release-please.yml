@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   release-please:
-    runs-on: ubuntu-latest
+    runs-on: diagram-tff # our own runner; fork pull requests need approval
     steps:
       - uses: googleapis/release-please-action@v5
