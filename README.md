@@ -10,7 +10,7 @@
 
 Mermaid-compatible diagrams, drawn by a font.
 
-A small compiler, `src/dsl.js`, turns a subset of Mermaid into a string. A font built by this repository draws that string as an entity relationship diagram, a flowchart, a sequence diagram, a state diagram or a class diagram. The page that shows it needs no JavaScript, SVG or layout engine.
+A small compiler, `src/dsl.js`, turns a subset of Mermaid into a string. A font built by this repository draws that string as an entity relationship diagram, a flowchart, a sequence diagram, a state diagram or a class diagram. The page that shows it needs no JavaScript, SVG or layout engine, except in [Safari and other WebKit browsers](#browser-support).
 
 Both pictures below are text in a web page, drawn by these fonts:
 
@@ -42,7 +42,7 @@ Change the `font-size` to scale the diagram. Keep the other declarations.
 
 Paste the string as it is. It holds non-breaking spaces and, with `word-break: keep-all`, lets WebKit measure the whole line. It holds line breaks, which give the element the height of the diagram, and some strings hold zero-width spaces (U+200B), which the browser needs to shape them completely. Escape `&` and `<` when you write it into HTML by hand.
 
-Or use the command line (Node 22.3 or later), which writes a page with the diagram and its font inside:
+Or use the command line (Node 22.3 or later), which writes a page with the diagram and its font inside (that page has no script, so it does not draw correctly in [Safari](#browser-support)):
 
 ```sh
 npx diagram.tff render diagram.mmd --html -o diagram.html
@@ -237,9 +237,20 @@ Measured with the bundled examples, as text in a page:
 |---|---|
 | Chromium 161 | Draws correctly. The tests also check that every line of the diagrams is painted. |
 | Firefox 162 | Draws correctly. |
-| WebKit 27.2 (Playwright), and the system WebKit of macOS 26.5.2 | Draws correctly. |
+| Safari and other WebKit, including every browser on iOS | **Page text does not draw correctly.** Draw it on a canvas, as below. |
 
-An earlier check on this project saw Safari's engine, on macOS and in the iOS simulator, lose the vertical positions in page text, which collapses a diagram. The macOS recheck above did not reproduce it, and iOS has not been rechecked. Test Safari and iOS before you rely on pasted text there. The playground draws on a canvas in Safari, which does not have the problem.
+WebKit ignores the vertical positions that a font gives to glyphs (GPOS y offsets) when it paints page text, so the rows of a diagram collapse into one. It applies them to canvas text. No CSS changes this, and the fonts depend on those positions. It was seen in a WebKit 27.2 window on macOS 26.5.2, also with a test font of one positioning rule. Playwright's WebKit and offscreen snapshots of the system WebKit draw page text correctly, so they do not show the problem. Test in a real window.
+
+The playground already draws on a canvas in Safari. On your own page, keep the font, the CSS and the `<pre>`, and use [docs/webkit-canvas.js](docs/webkit-canvas.js). Its `drawInWebKit` replaces a diagram with a canvas in WebKit, and does nothing in other engines. Copy the file next to your page and add:
+
+```html
+<script type="module">
+import { drawInWebKit } from "./webkit-canvas.js";
+for (const pre of document.querySelectorAll('pre[class^="diagram-"]')) drawInWebKit(pre);
+</script>
+```
+
+The canvas is as large as the drawing at the font size of the `<pre>`, and is transparent. Your page must size and scroll it (a wide diagram does not shrink or scroll by itself) and give it a background that suits its colours in each theme. Call the function again, on a new `<pre>`, if the font size changes.
 
 WebKit gives a text its width only when it measures each line in one piece, so keep `word-break: keep-all` from the copied CSS. Without it a wide diagram is cut off and the page does not scroll to it.
 
