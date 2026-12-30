@@ -1,6 +1,6 @@
 # <img src="assets/wordmark.png" alt="diagram.tff" width="320">
 
-<!-- The stars badge resolves only after the repository is public. -->
+[![npm](https://img.shields.io/npm/v/diagram.tff?logo=npm)](https://www.npmjs.com/package/diagram.tff)
 [![GitHub repository](https://img.shields.io/badge/GitHub-8bu%2Fdiagram.tff-181717?logo=github)](https://github.com/8bu/diagram.tff)
 [![GitHub stars](https://img.shields.io/github/stars/8bu/diagram.tff)](https://github.com/8bu/diagram.tff/stargazers)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
