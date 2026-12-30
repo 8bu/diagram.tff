@@ -3,12 +3,22 @@
   "version": "0.1.0",
   "description": "Mermaid-compatible diagrams, drawn by a font: check and render to font text or HTML",
   "license": "MIT AND OFL-1.1",
-  "author": { "name": "8bu.dev", "url": "https://8bu.dev" },
+  "author": {
+    "name": "8bu.dev",
+    "url": "https://8bu.dev"
+  },
   "homepage": "https://8bu.dev/diagram.tff/",
-  "repository": { "type": "git", "url": "git+https://github.com/8bu/diagram.tff.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/8bu/diagram.tff.git"
+  },
   "type": "module",
-  "bin": { "diagram.tff": "src/cli.js" },
-  "exports": { ".": "./src/dsl.js" },
+  "bin": {
+    "diagram.tff": "src/cli.js"
+  },
+  "exports": {
+    ".": "./src/dsl.js"
+  },
   "files": [
     "src/cli.js",
     "src/dsl.js",
@@ -30,5 +40,7 @@
     "prepack": "uv run -m fontc.build",
     "test": "node --test"
   },
-  "engines": { "node": ">=22.3" }
+  "engines": {
+    "node": ">=22.3"
+  }
 }
