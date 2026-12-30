@@ -288,11 +288,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to build from source and send a change. C
 
 ## Releases
 
-1. On each push to `main`, [release-please](https://github.com/googleapis/release-please-action) keeps a release pull request with the next version and the changelog. The repository setting "Allow GitHub Actions to create and approve pull requests" must be on.
-2. Merging it creates the tag `vX.Y.Z` and the GitHub Release. CI builds nothing.
-3. The maintainer then runs `scripts/publish.sh` to see the plan and `scripts/publish.sh --yes` to carry it out. It builds and tests the tag, uploads the fonts, `dsl.js` and licences to the release, pushes the tag `dist-vX.Y.Z` with `dist/` for jsDelivr, and publishes the npm package (log in with `npm login` first).
+The maintainer releases by hand, with `gh` logged in. Both scripts only say what they would do; `--yes` does it.
 
-A published font is at `https://cdn.jsdelivr.net/gh/8bu/diagram.tff@dist-vX.Y.Z/dist/flowchart.woff2`. After step 3, run `uv run -m web.playground`: **CSS** in the playground then points there, for as long as the compiler and the fonts are those of that release.
+1. `scripts/release.sh pr` opens or updates the release pull request with the next version and the changelog. It reads what is pushed to `main`.
+2. Merge that pull request.
+3. `scripts/release.sh tag` creates the tag `vX.Y.Z` and the GitHub Release.
+4. `scripts/publish.sh` builds and tests the tag, uploads the fonts, `dsl.js` and licences to the release, pushes the tag `dist-vX.Y.Z` with `dist/` for jsDelivr, and publishes the npm package (log in with `npm login` first).
+
+A published font is at `https://cdn.jsdelivr.net/gh/8bu/diagram.tff@dist-vX.Y.Z/dist/flowchart.woff2`. After step 4, run `uv run -m web.playground`: **CSS** in the playground then points there, for as long as the compiler and the fonts are those of that release.
 
 ## Licences
 
