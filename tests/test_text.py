@@ -1,7 +1,7 @@
 """The copied text in a page of its own: its height, its padding, and that the
 text, the CSS and the font file the playground hands out draw what it shows.
 
-Run `uv run -m fontc.build` and, once, `uv run playwright install chromium webkit` first.
+Run `uv run -m fontc.build` and, once, `uv run playwright install chromium firefox webkit` first.
 """
 import base64
 import functools
@@ -253,4 +253,26 @@ def test_a_page_draws_and_measures_every_diagram(playwright, engine):
         # A box is at least 32 px wide and 8 high at this size; a failed shaping leaves a speck.
         assert ink["width"] >= 32 and ink["height"] >= 8, (source[:80], ink)
         assert ink["right"] <= width + 2, (source[:80], ink, width)
+    browser.close()
+
+
+@pytest.mark.parametrize("engine, loads", [("chromium", ""), ("firefox", ""), ("webkit", "-webkit")])
+def test_the_css_gives_each_engine_its_font(playwright, engine, loads):
+    """Only WebKit loads the version 0 copy: it fills version 1 glyphs solid, and Firefox runs out of memory on it."""
+    style = call("css", ["sequenceDiagram", "sequenceDiagram.woff2"])
+    pages = {"": f'<style>{style}</style><pre class="diagram-sequence">A</pre>'.encode(),
+             **{name: (OUT / name).read_bytes() for name in ("sequenceDiagram.woff2", "sequenceDiagram-webkit.woff2")}}
+    asked = []
+
+    def serve(route):
+        name = route.request.url.rsplit("/", 1)[1]
+        asked.append(name)
+        route.fulfill(body=pages[name], content_type="font/woff2" if name else "text/html")
+
+    browser = getattr(playwright, engine).launch()
+    page = browser.new_page()
+    page.route("http://diagram.test/*", serve)
+    page.goto("http://diagram.test/")
+    page.evaluate("document.fonts.ready")
+    assert asked == ["", f"sequenceDiagram{loads}.woff2"]
     browser.close()

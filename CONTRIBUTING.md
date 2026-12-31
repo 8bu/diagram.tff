@@ -7,7 +7,7 @@ You need [uv](https://docs.astral.sh/uv/) (it can install Python 3.13) and Node 
 ```sh
 git clone https://github.com/8bu/diagram.tff.git
 cd diagram.tff
-uv run playwright install chromium webkit    # once, for the tests
+uv run playwright install chromium firefox webkit    # once, for the tests
 uv run -m fontc.build     # all fonts, demo pages and the playground, in build/; about 2 minutes
 uv run pytest -q          # also runs the Node tests
 python3 -m http.server -d build --bind 127.0.0.1 8765    # the playground, at http://localhost:8765/
