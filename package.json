@@ -1,6 +1,6 @@
 {
   "name": "diagram.tff",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Mermaid-compatible diagrams, drawn by a font: check and render to font text or HTML",
   "license": "MIT AND OFL-1.1",
   "author": {
