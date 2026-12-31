@@ -1,6 +1,6 @@
 [project]
 name = "diagram-tff"
-version = "0.1.0"
+version = "0.2.0"
 description = "Mermaid-compatible diagrams, drawn by a font"
 requires-python = ">=3.11,<3.14"
 license = "MIT AND OFL-1.1"
