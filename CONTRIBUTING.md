@@ -36,7 +36,7 @@ Run the tests before you send a change. They read the built fonts, so build agai
 | `tests/` | Python and Node tests |
 | `examples/` | example sources, also the playground gallery |
 | `scripts/vendor-ui.sh` | writes `web/vendor/` |
-| `scripts/release.sh` | opens the release pull request; creates the tag and GitHub Release |
+| `scripts/release.sh` | deprecated (CI does it): opens the release pull request; creates the tag and GitHub Release |
 | `scripts/publish.sh` | publishes a release: files, CDN ref and npm package |
 
 ## Rules

@@ -350,14 +350,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to build from source and send a change. C
 
 ## Releases
 
-The maintainer releases by hand, with `gh` logged in. Both scripts only say what they would do; `--yes` does it.
+CI runs [release-please](https://github.com/googleapis/release-please) on every push to `main`. The build stays on the maintainer's machine, with `gh` logged in.
 
-1. `scripts/release.sh pr` opens or updates the release pull request with the next version and the changelog. It reads what is pushed to `main`.
-2. Merge that pull request.
-3. `scripts/release.sh tag` creates the tag `vX.Y.Z` and the GitHub Release.
-4. `scripts/publish.sh` builds and tests the tag, uploads the fonts, `dsl.js`, `viewer.js` and licences to the release, pushes the tag `dist-vX.Y.Z` with `dist/` for jsDelivr, and publishes the npm package (log in with `npm login` first).
+1. CI opens or updates the release pull request with the next version and the changelog.
+2. Merge that pull request. CI creates the tag `vX.Y.Z` and the GitHub Release.
+3. `scripts/publish.sh` builds and tests the tag, uploads the fonts, `dsl.js`, `viewer.js` and licences to the release, pushes the tag `dist-vX.Y.Z` with `dist/` for jsDelivr, and publishes the npm package (log in with `npm login` first). It only says what it would do; `--yes` does it.
 
-A published font is at `https://cdn.jsdelivr.net/gh/8bu/diagram.tff@dist-vX.Y.Z/dist/flowchart.woff2`. After step 4, run `uv run -m web.playground`: **CSS** in the playground then points there, for as long as the compiler and the fonts are those of that release.
+`scripts/release.sh` is deprecated: it does steps 1 and 2 by hand, for when GitHub Actions does not run.
+
+A published font is at `https://cdn.jsdelivr.net/gh/8bu/diagram.tff@dist-vX.Y.Z/dist/flowchart.woff2`. After step 3, run `uv run -m web.playground`: **CSS** in the playground then points there, for as long as the compiler and the fonts are those of that release.
 
 ## Licences
 

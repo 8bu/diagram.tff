@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Run release-please here on what is pushed to main: `pr` opens or updates the release pull request,
-# `tag` (after its merge) creates the tag and the GitHub Release. Without --yes it is a dry run.
+# DEPRECATED: CI (.github/workflows/release-please.yml) opens the release pull request, and tags and
+# releases when it is merged. Keep this only for when GitHub Actions does not run.
+# It runs release-please here on what is pushed to main: `pr` opens or updates the release pull
+# request, `tag` (after its merge) creates the tag and the GitHub Release. Without --yes it is a dry run.
 set -euo pipefail
 
 usage() {
