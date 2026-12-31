@@ -433,8 +433,9 @@ ICONS = """<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"
 <link rel="apple-touch-icon" href="apple-touch-icon.png">"""
 
 
-def demo(font_bytes, example, ink="#14223d"):
+def demo(font_bytes, firefox_bytes, example, ink="#14223d"):
     data = base64.b64encode(font_bytes).decode()
+    firefox = base64.b64encode(firefox_bytes).decode()
     ofl = html.escape(OUTLINES.with_name("OFL.txt").read_text(encoding="utf-8"))
     return f"""<!doctype html>
 <meta charset="utf-8">
@@ -442,6 +443,9 @@ def demo(font_bytes, example, ink="#14223d"):
 {ICONS}
 <style>
 @font-face {{ font-family: Diagram; src: url(data:font/woff2;base64,{data}); }}
+@supports (-moz-appearance: none) {{
+@font-face {{ font-family: Diagram; src: url(data:font/woff2;base64,{firefox}); }}
+}}
 body {{ margin: 24px; font: 14px/1.5 system-ui, sans-serif; color: {ink}; background: #fff; }}
 textarea {{ display: block; box-sizing: border-box; width: 100%; height: 640px; margin-top: 12px;
   padding: 16px; border: 1px solid #c9d3e3; border-radius: 8px; color: {ink}; overflow: auto;
@@ -462,13 +466,14 @@ textarea {{ display: block; box-sizing: border-box; width: 100%; height: 640px; 
 
 
 def color_table(layers, glyph_map):
-    """A COLR table that draws each colour glyph twice over: as version 1 paint
-    graphs and as version 0 layers.
+    """The COLR table for Firefox: each colour glyph twice over, as version 1
+    paint graphs and as version 0 layers.
 
     Firefox rasterizes a version 0 glyph on a surface as large as the bounding box
     of the whole font, and keeps it. These boxes are tens of em wide and tall, so
     a screenshot or a tab preview took gigabytes. A paint graph gets a surface of
-    the glyph's own size. WebKit reads only the version 0 layers.
+    the glyph's own size. No other browser gets this table: iOS fills each glyph
+    of a version 1 table solid (WebKit bug 337117).
     """
     def paint(glyph, color):
         solid = {"Format": PaintFormat.PaintSolid, "PaletteIndex": color, "Alpha": 1}
@@ -518,7 +523,8 @@ def glyph_form(gsub, glyph):
 
 
 def compile_font(font, fea, path, *, family, ascent, example, demo_path, ink="#14223d", palette=PALETTE):
-    """Write `path` (.ttf) with its .fea and .woff2, and the demo page showing `example`."""
+    """Write `path` (.ttf) with its .fea and .woff2, the -colr1.woff2 that Firefox
+    loads instead (see `color_table`), and the demo page showing `example`."""
     start = time.monotonic()
     # WebKit's canvas resets the advance of whatever glyph U+0020 maps to, and after shaping that advance holds
     # where the next glyph goes. So U+0020 is a stub that the first lookup turns into the space the rules know.
@@ -555,7 +561,7 @@ def compile_font(font, fea, path, *, family, ascent, example, demo_path, ink="#1
     fb.setupPost(keepGlyphNames=True)
     fb.font["CPAL"] = buildCPAL([[tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)) + (1.0,)
                                   for c in palette]])
-    fb.font["COLR"] = color_table(font.layers, fb.font.getReverseGlyphMap())
+    fb.font["COLR"] = buildCOLR(font.layers, version=0, glyphMap=fb.font.getReverseGlyphMap())
     print(f"{path.stem}: {len(font.glyphs)} glyphs, {fea.count} lookups; compiling", flush=True)
     addOpenTypeFeaturesFromString(fb.font, source)
     for glyph in fea.glyph_form:
@@ -564,6 +570,9 @@ def compile_font(font, fea, path, *, family, ascent, example, demo_path, ink="#1
     web = TTFont(path)
     web.flavor = "woff2"
     web.save(path.with_suffix(".woff2"))
-    demo_path.write_text(demo(path.with_suffix(".woff2").read_bytes(), example, ink))
+    web["COLR"] = color_table(font.layers, web.getReverseGlyphMap())
+    firefox = path.with_name(f"{path.stem}-colr1.woff2")
+    web.save(firefox)
+    demo_path.write_text(demo(path.with_suffix(".woff2").read_bytes(), firefox.read_bytes(), example, ink))
     print(f"{path.stem}: ttf {path.stat().st_size:,} B, woff2 {path.with_suffix('.woff2').stat().st_size:,} B, "
           f"{time.monotonic() - start:.1f}s")

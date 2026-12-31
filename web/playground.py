@@ -45,7 +45,11 @@ def write_playground():
         templates.append(f'<template data-example="{html.escape(path.stem)}" data-title="{html.escape(title)}" '
                          f'data-note="{html.escape(note)}">{html.escape(source)}</template>')
     fonts = {family: (OUT / file).stat().st_size for family, file in FONTS.items()}
+    # Firefox alone loads the fonts with a version 1 colour table: see `color_table` in fontc/core.py.
+    firefox = "\n".join(f'@font-face {{ font-family: "{family}"; src: url({file.removesuffix(".woff2")}-colr1.woff2) '
+                        'format("woff2"); font-display: block; }' for family, file in FONTS.items())
     page = (ROOT / "web" / "playground.html").read_text(encoding="utf-8")
+    page = page.replace("/*firefox*/", firefox)
     page = page.replace("<!--icons-->", ICONS).replace("<!--examples-->", "\n".join(templates)).replace("/*fonts*/", json.dumps(fonts))
     page = page.replace("/*cdn*/", json.dumps(cdn()))
     (OUT / "index.html").write_text(page, encoding="utf-8")

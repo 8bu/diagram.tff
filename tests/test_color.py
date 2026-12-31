@@ -1,7 +1,8 @@
-"""Every colour glyph has both a paint graph and the same plain layers.
+"""The font every browser loads has a version 0 colour table, and the one for
+Firefox has, for every colour glyph, a paint graph and the same plain layers.
 
-Without the graph Firefox takes gigabytes to draw the glyph; without the layers
-WebKit draws it without colour. Run `uv run -m fontc.build` first.
+iOS fills each glyph of a version 1 table solid; without the graphs Firefox
+takes gigabytes to draw a glyph. Run `uv run -m fontc.build` first.
 """
 import pytest
 from fontTools.ttLib import TTFont
@@ -21,13 +22,21 @@ def graph_layers(table, paint):
     return [(paint.Glyph, paint.Paint.PaletteIndex)]
 
 
-@pytest.mark.parametrize("path", (FONT, FONT_LR, *FLOW_FONTS.values(), SEQ_FONT), ids=lambda path: path.stem)
-def test_colour_glyphs_have_graphs_and_layers(path):
-    table = TTFont(path)["COLR"].table
+def plain_layers(table):
+    """{colour glyph: [(layer glyph, palette index)]} of the version 0 records."""
     records = table.LayerRecordArray.LayerRecord
-    plain = {base.BaseGlyph: [(r.LayerGlyph, r.PaletteIndex)
-                              for r in records[base.FirstLayerIndex:base.FirstLayerIndex + base.NumLayers]]
-             for base in table.BaseGlyphRecordArray.BaseGlyphRecord}
-    graphs = {base.BaseGlyph: graph_layers(table, base.Paint)
-              for base in table.BaseGlyphList.BaseGlyphPaintRecord}
-    assert plain and graphs == plain
+    return {base.BaseGlyph: [(r.LayerGlyph, r.PaletteIndex)
+                             for r in records[base.FirstLayerIndex:base.FirstLayerIndex + base.NumLayers]]
+            for base in table.BaseGlyphRecordArray.BaseGlyphRecord}
+
+
+@pytest.mark.parametrize("path", (FONT, FONT_LR, *FLOW_FONTS.values(), SEQ_FONT), ids=lambda path: path.stem)
+def test_colour_tables(path):
+    for file in (path, path.with_suffix(".woff2")):
+        table = TTFont(file)["COLR"]
+        assert table.version == 0, file.name
+    plain = {name: [(layer.name, layer.colorID) for layer in layers] for name, layers in table.ColorLayers.items()}
+    firefox = TTFont(path.with_name(f"{path.stem}-colr1.woff2"))["COLR"].table
+    graphs = {base.BaseGlyph: graph_layers(firefox, base.Paint)
+              for base in firefox.BaseGlyphList.BaseGlyphPaintRecord}
+    assert plain and graphs == plain_layers(firefox) == plain

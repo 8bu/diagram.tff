@@ -25,7 +25,13 @@ def test_build_holds_all_the_page_loads():
                                                     "sequenceDiagram.woff2", "classDiagram.woff2", "dsl.js",
                                                     "highlight.js", "GeistMono-Regular.woff2",
                                                     "basecoat.css", "basecoat.min.js", "tabs.min.js",
-                                                    "favicon.svg", "favicon-32.png", "apple-touch-icon.png"}
+                                                    "favicon.svg", "favicon-32.png", "apple-touch-icon.png",
+                                                    "erDiagram-colr1.woff2", "erDiagram-lr-colr1.woff2",
+                                                    "flowchart-colr1.woff2", "flowchart-bt-colr1.woff2",
+                                                    "flowchart-lr-colr1.woff2", "flowchart-rl-colr1.woff2",
+                                                    "stateDiagram-colr1.woff2", "stateDiagram-bt-colr1.woff2",
+                                                    "stateDiagram-lr-colr1.woff2", "stateDiagram-rl-colr1.woff2",
+                                                    "sequenceDiagram-colr1.woff2", "classDiagram-colr1.woff2"}
     assert all((BUILD / "".join(found)).is_file() for found in loaded)
     assert (BUILD / "dsl.js").read_bytes() == (ROOT / "src" / "dsl.js").read_bytes()
 

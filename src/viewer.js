@@ -82,8 +82,7 @@ function paint(canvas, ink, size, pad, color, x, y, width, height) {
   canvas.width = Math.floor(width * scale);  // also clears the canvas
   canvas.height = Math.floor(height * scale);
   Object.assign(canvas.style, { width: width + "px", height: height + "px" });
-  // Drawn on the CPU, to keep a phone's GPU out of it: one iPhone filled every glyph's bounding box.
-  const pen = canvas.getContext("2d", { willReadFrequently: true });
+  const pen = canvas.getContext("2d");
   pen.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
   pen.font = `${size}px ${ink.family}`;
   pen.fontKerning = "normal";

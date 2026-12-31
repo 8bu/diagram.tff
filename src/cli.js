@@ -16,17 +16,21 @@ function fail(message, status = 1) {
   process.exit(status);
 }
 
-// A page the font itself draws: the string as text, and the font inside.
-function page({ font, text }) {
-  const file = join(import.meta.dirname, "..", "build", FILES[font]);
-  let data;
+// A font file of the package, as a data URL.
+function embedded(name) {
+  const file = join(import.meta.dirname, "..", "build", name);
   try {
-    data = readFileSync(file, "base64");
+    return `data:font/woff2;base64,${readFileSync(file, "base64")}`;
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
     throw new Error(`${file} is missing: build the fonts with \`uv run -m fontc.build\``);
   }
-  const style = css(font, `data:font/woff2;base64,${data}`);
+}
+
+// A page the font itself draws: the string as text, and the font inside, once for Firefox and once for the rest.
+function page({ font, text }) {
+  const file = FILES[font];
+  const style = css(font, embedded(file), embedded(file.replace(/\.woff2$/, "-colr1.woff2")));
   return `<!doctype html>
 <meta charset="utf-8">
 <title>diagram</title>

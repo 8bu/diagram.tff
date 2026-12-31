@@ -20,6 +20,9 @@
 @font-face { font-family: "stateDiagram RL"; src: url(stateDiagram-rl.woff2) format("woff2"); font-display: block; }
 @font-face { font-family: "classDiagram"; src: url(classDiagram.woff2) format("woff2"); font-display: block; }
 @font-face { font-family: "sequenceDiagram"; src: url(sequenceDiagram.woff2) format("woff2"); font-display: block; }
+@supports (-moz-appearance: none) {
+/*firefox*/
+}
 @font-face { font-family: "Geist Mono"; src: url(GeistMono-Regular.woff2) format("woff2"); font-display: swap; }
 :root { --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; --row: 20px;
   /* The colours of the source. */
@@ -314,8 +317,7 @@ const track = (event, font) => window.posthog?.capture(event, { diagram: font.sp
 // but not in canvas text: there the diagram is drawn on a canvas in the sheet.
 const canvas = navigator.vendor === "Apple Computer, Inc."
   ? sheet.appendChild(document.createElement("canvas")) : null;
-// Drawn on the CPU, to keep a phone's GPU out of it: one iPhone filled every glyph's bounding box.
-const pen = canvas?.getContext("2d", { willReadFrequently: true });
+const pen = canvas?.getContext("2d");
 if (canvas) diagram.remove();
 // iOS leaves a canvas of more than 4096 x 4096 pixels blank, so the canvas covers
 // only the visible part of the diagram, and this margin around it.
@@ -836,7 +838,7 @@ async function preview(card) {
   const px = Math.min(32, (width - 16) / ink.width, (height - 16) / ink.height);
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
-  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const context = canvas.getContext("2d");
   context.scale(scale, scale);
   setFont(context, px, font);
   context.fillStyle = INK[font];

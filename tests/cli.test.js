@@ -61,6 +61,7 @@ test("render --html writes a page that the font draws", () => {
   const { text } = compile(read(source));
   assert.ok(page.includes(`<pre class="diagram-flow">${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</pre>`));
   assert.match(page, /url\("data:font\/woff2;base64,/);
+  assert.match(page, /@supports \(-moz-appearance: none\) \{\n  @font-face .*url\("data:font\/woff2;base64,/);
   assert.doesNotMatch(page, /<svg|<script/);
   const file = join(folder, "out.html");
   assert.equal(ok(["render", source, "--html", "-o", file]), "");

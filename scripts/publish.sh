@@ -37,7 +37,7 @@ fonts=(erDiagram erDiagram-lr flowchart flowchart-bt flowchart-lr flowchart-rl s
     stateDiagram stateDiagram-bt stateDiagram-lr stateDiagram-rl classDiagram)
 assets=(src/dsl.js src/viewer.js LICENSE assets/OFL.txt)
 for font in "${fonts[@]}"; do
-    assets+=("build/$font.woff2" "build/$font.ttf")
+    assets+=("build/$font.woff2" "build/$font-colr1.woff2" "build/$font.ttf")
 done
 
 echo "Release $tag (commit ${commit:0:12}):"
@@ -75,7 +75,7 @@ if [[ -z $published ]]; then
     export GIT_INDEX_FILE=$work/index
     files=(src/dsl.js src/viewer.js LICENSE assets/OFL.txt)
     for font in "${fonts[@]}"; do
-        files+=("build/$font.woff2")
+        files+=("build/$font.woff2" "build/$font-colr1.woff2")
     done
     for file in "${files[@]}"; do
         blob=$(git hash-object -w "$work/tree/$file")
