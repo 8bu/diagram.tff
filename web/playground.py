@@ -44,7 +44,8 @@ def write_playground():
         title, note = (line.removeprefix("%%").strip() for line in source.split("\n")[:2])
         templates.append(f'<template data-example="{html.escape(path.stem)}" data-title="{html.escape(title)}" '
                          f'data-note="{html.escape(note)}">{html.escape(source)}</template>')
-    fonts = {family: (OUT / file).stat().st_size for family, file in FONTS.items()}
+    fonts = {name: (OUT / name).stat().st_size for file in FONTS.values()
+             for name in (file, file.removesuffix(".woff2") + "-webkit.woff2")}
     # WebKit alone loads the fonts with a version 0 colour table: see `color_table` in fontc/core.py.
     webkit = "\n".join(f'@font-face {{ font-family: "{family}"; src: url({file.removesuffix(".woff2")}-webkit.woff2) '
                        'format("woff2"); font-display: block; }' for family, file in FONTS.items())

@@ -471,12 +471,17 @@ function showString() {
     `${breaks.toLocaleString("en")} line breaks hidden; Copy text has them.`;
 }
 
-// Name the font that draws the diagram in view, and offer its file.
+// The WebKit copy of a font file, and whether this browser is the one that loads it: as the @supports rule above.
+const webkitFile = (file) => file.replace(/\.woff2$/, "-webkit.woff2");
+const WEBKIT = CSS.supports("font: -apple-system-body");
+
+// Name the font that draws the diagram in view, and offer its default file.
 function showFont() {
   const file = FILES[family];
+  const loaded = WEBKIT ? webkitFile(file) : file;
   const name = document.createElement("strong");
   name.textContent = family;
-  $("font").replaceChildren(name, ` · ${file} · ${Math.round(FONTS[family] / 1000)} KB · ${canvas ? "canvas" : "DOM text"}`);
+  $("font").replaceChildren(name, ` · ${loaded} · ${Math.round(FONTS[loaded] / 1000)} KB · ${canvas ? "canvas" : "DOM text"}`);
   Object.assign($("download"), { href: file, download: file });
 }
 
@@ -713,7 +718,7 @@ const CDN = /*cdn*/;
 copies(style, () => css(family, CDN + FILES[family]), "copy_css");
 // The button saves the font, and with it the copy that WebKit loads.
 $("download").addEventListener("click", () => {
-  const webkit = FILES[family].replace(/\.woff2$/, "-webkit.woff2");
+  const webkit = webkitFile(FILES[family]);
   // After the button's own download of the font.
   setTimeout(() => Object.assign(document.createElement("a"), { href: webkit, download: webkit }).click());
   track("download_font", family);
