@@ -27,10 +27,10 @@ function embedded(name) {
   }
 }
 
-// A page the font itself draws: the string as text, and the font inside, once for Firefox and once for the rest.
+// A page the font itself draws: the string as text, and the font inside, once for WebKit and once for the rest.
 function page({ font, text }) {
   const file = FILES[font];
-  const style = css(font, embedded(file), embedded(file.replace(/\.woff2$/, "-colr1.woff2")));
+  const style = css(font, embedded(file), embedded(file.replace(/\.woff2$/, "-webkit.woff2")));
   return `<!doctype html>
 <meta charset="utf-8">
 <title>diagram</title>

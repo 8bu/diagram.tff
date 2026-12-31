@@ -51,19 +51,20 @@ const CLASSNAMES = {
 };
 
 // The `@font-face` of a font and the class that shows its texts.
-// `url` is the font every browser draws: its COLR table is version 0, because iOS fills each glyph of a
-// version 1 table solid. Firefox takes gigabytes to draw version 0, so it loads `firefox`, the file with both.
-export function css(font, url, firefox = url.replace(/\.woff2$/, "-colr1.woff2")) {
+// `url` is the font for every browser but WebKit (Safari, every browser on iOS), which fills each glyph of its
+// version 1 colour table solid and so loads `webkit`, a version 0 copy. No other browser may get the copy:
+// Firefox takes gigabytes to draw it. Only WebKit knows the system font that the rule asks about.
+export function css(font, url, webkit = url.replace(/\.woff2$/, "-webkit.woff2")) {
   const face = sources => `@font-face { font-family: "${font}"; src: ${sources
     .map(source => `url("${source}") format("woff2")`).join(", ")}; font-display: block; }`;
-  // A file that is missing beside `url` leaves Firefox with `url`.
-  const forFirefox = firefox === url ? "" : `@supports (-moz-appearance: none) {
-  ${face(firefox.startsWith("data:") ? [firefox] : [firefox, url])}
+  // A copy that is missing beside `url` leaves WebKit with `url`.
+  const forWebKit = webkit === url ? "" : `@supports (font: -apple-system-body) {
+  ${face(webkit.startsWith("data:") ? [webkit] : [webkit, url])}
 }
 `;
   return `/* <pre class="${CLASSNAMES[font]}">the text</pre> */
 ${face([url])}
-${forFirefox}.${CLASSNAMES[font]} { font: 64px/normal "${font}"; font-kerning: normal; letter-spacing: normal; text-transform: none;
+${forWebKit}.${CLASSNAMES[font]} { font: 64px/normal "${font}"; font-kerning: normal; letter-spacing: normal; text-transform: none;
   white-space: pre; word-break: keep-all; color: ${INK[font]}; }
 `;
 }

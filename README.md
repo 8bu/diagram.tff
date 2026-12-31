@@ -24,7 +24,7 @@ Open the [playground](https://8bu.dev/diagram.tff/). Then:
 
 1. Write Mermaid in the editor.
 2. Press **Copy text** to copy the string.
-3. Press **Font** to download the font file it needs, and **CSS** to copy the style.
+3. Press **Font** to download the two font files it needs, and **CSS** to copy the style.
 4. Paste the string into an element with the class from that CSS.
 
 The playground at 8bu.dev counts visits, copies, font downloads and example picks with PostHog, by diagram type. Your source and the compiled string are not sent.
@@ -42,15 +42,26 @@ For a flowchart, the CSS and the element are:
 
 Change the `font-size` to scale the diagram. Keep the other declarations.
 
-Each diagram type has two font files. `flowchart.woff2` is the one to load: every browser draws it. Firefox needs gigabytes of memory to draw it, so give Firefox `flowchart-colr1.woff2` with a second rule after the first:
+### Safari and iOS need their own font
+
+Each diagram type has two sets of one font. Load them as below; the copied CSS does.
+
+| File | Colour table | For |
+|---|---|---|
+| `flowchart.woff2` | COLR v1 | every browser but Safari and the browsers on iOS |
+| `flowchart-webkit.woff2` | COLR v0 | Safari, and every browser on iOS |
+
+- **Safari and iOS need the `-webkit` file.** Newer iPhones draw the letters and markers of the default COLR v1 font as solid black boxes.
+- **Never give the `-webkit` file to desktop Firefox.** It takes gigabytes of memory to draw a COLR v0 font and can crash.
+
+The first rule gives every browser the default font. Only WebKit matches the second one, and there it wins:
 
 ```css
-@supports (-moz-appearance: none) {
-  @font-face { font-family: "flowchart"; src: url("flowchart-colr1.woff2") format("woff2"), url("flowchart.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "flowchart"; src: url("flowchart.woff2") format("woff2"); font-display: block; }
+@supports (font: -apple-system-body) {
+  @font-face { font-family: "flowchart"; src: url("flowchart-webkit.woff2") format("woff2"), url("flowchart.woff2") format("woff2"); font-display: block; }
 }
 ```
-
-The copied CSS holds this rule. Do not give `flowchart-colr1.woff2` to another browser: iOS draws its letters as solid boxes.
 
 Paste the string as it is. It holds non-breaking spaces and, with `word-break: keep-all`, lets WebKit measure the whole line. It holds line breaks, which give the element the height of the diagram, and some strings hold zero-width spaces (U+200B), which the browser needs to shape them completely. Escape `&` and `<` when you write it into HTML by hand.
 
@@ -64,18 +75,18 @@ npx diagram.tff render diagram.mmd --html -o diagram.html
 
 | First line | Font file | CSS class | WOFF2 size |
 |---|---|---|---|
-| `erDiagram` | `erDiagram.woff2` | `diagram-er` | 403 KB |
-| `erDiagram` with `direction LR` | `erDiagram-lr.woff2` | `diagram-er-lr` | 365 KB |
-| `flowchart TD` (or `TB`, or no direction) | `flowchart.woff2` | `diagram-flow` | 366 KB |
-| `flowchart BT` | `flowchart-bt.woff2` | `diagram-flow-bt` | 364 KB |
-| `flowchart LR` | `flowchart-lr.woff2` | `diagram-flow-lr` | 494 KB |
-| `flowchart RL` | `flowchart-rl.woff2` | `diagram-flow-rl` | 488 KB |
-| `classDiagram` | `classDiagram.woff2` | `diagram-class` | 403 KB |
-| `sequenceDiagram` | `sequenceDiagram.woff2` | `diagram-sequence` | 84 KB |
-| `stateDiagram-v2` (or `stateDiagram`) | `stateDiagram.woff2` | `diagram-state` | 311 KB |
-| `stateDiagram-v2` with `direction BT` | `stateDiagram-bt.woff2` | `diagram-state-bt` | 313 KB |
-| `stateDiagram-v2` with `direction LR` | `stateDiagram-lr.woff2` | `diagram-state-lr` | 363 KB |
-| `stateDiagram-v2` with `direction RL` | `stateDiagram-rl.woff2` | `diagram-state-rl` | 363 KB |
+| `erDiagram` | `erDiagram.woff2` | `diagram-er` | 444 KB |
+| `erDiagram` with `direction LR` | `erDiagram-lr.woff2` | `diagram-er-lr` | 410 KB |
+| `flowchart TD` (or `TB`, or no direction) | `flowchart.woff2` | `diagram-flow` | 460 KB |
+| `flowchart BT` | `flowchart-bt.woff2` | `diagram-flow-bt` | 463 KB |
+| `flowchart LR` | `flowchart-lr.woff2` | `diagram-flow-lr` | 621 KB |
+| `flowchart RL` | `flowchart-rl.woff2` | `diagram-flow-rl` | 611 KB |
+| `classDiagram` | `classDiagram.woff2` | `diagram-class` | 439 KB |
+| `sequenceDiagram` | `sequenceDiagram.woff2` | `diagram-sequence` | 105 KB |
+| `stateDiagram-v2` (or `stateDiagram`) | `stateDiagram.woff2` | `diagram-state` | 380 KB |
+| `stateDiagram-v2` with `direction BT` | `stateDiagram-bt.woff2` | `diagram-state-bt` | 378 KB |
+| `stateDiagram-v2` with `direction LR` | `stateDiagram-lr.woff2` | `diagram-state-lr` | 452 KB |
+| `stateDiagram-v2` with `direction RL` | `stateDiagram-rl.woff2` | `diagram-state-rl` | 452 KB |
 
 `graph` works in place of `flowchart`. Each diagram needs only its own font. `dsl.js` is 22 KB gzipped, and is needed only to compile, not to display.
 
@@ -316,7 +327,7 @@ In JavaScript, after `npm install diagram.tff`, the compiler is an ES module wit
 import { compile, css } from "diagram.tff";
 
 const { font, text } = compile("erDiagram\n  users ||--o{ posts : writes");
-const style = css(font, "erDiagram.woff2");  // the @font-face rules (Firefox: erDiagram-colr1.woff2) and the class
+const style = css(font, "erDiagram.woff2");  // the @font-face rules (WebKit: erDiagram-webkit.woff2) and the class
 ```
 
 `compile` throws an `Error` with a `line` property when the source is outside the subset.

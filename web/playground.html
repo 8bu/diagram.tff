@@ -20,8 +20,8 @@
 @font-face { font-family: "stateDiagram RL"; src: url(stateDiagram-rl.woff2) format("woff2"); font-display: block; }
 @font-face { font-family: "classDiagram"; src: url(classDiagram.woff2) format("woff2"); font-display: block; }
 @font-face { font-family: "sequenceDiagram"; src: url(sequenceDiagram.woff2) format("woff2"); font-display: block; }
-@supports (-moz-appearance: none) {
-/*firefox*/
+@supports (font: -apple-system-body) {
+/*webkit*/
 }
 @font-face { font-family: "Geist Mono"; src: url(GeistMono-Regular.woff2) format("woff2"); font-display: swap; }
 :root { --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; --row: 20px;
@@ -711,7 +711,13 @@ copies(copy, () => text, "copy_text");
 // The URL of the published fonts, filled in by playground.py; none while this checkout's are not published.
 const CDN = /*cdn*/;
 copies(style, () => css(family, CDN + FILES[family]), "copy_css");
-$("download").addEventListener("click", () => track("download_font", family));
+// The button saves the font, and with it the copy that WebKit loads.
+$("download").addEventListener("click", () => {
+  const webkit = FILES[family].replace(/\.woff2$/, "-webkit.woff2");
+  // After the button's own download of the font.
+  setTimeout(() => Object.assign(document.createElement("a"), { href: webkit, download: webkit }).click());
+  track("download_font", family);
+});
 
 collapse.addEventListener("click", () => {
   const shown = !document.body.classList.toggle("collapsed");

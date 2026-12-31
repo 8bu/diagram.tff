@@ -1,8 +1,8 @@
-"""The font every browser loads has a version 0 colour table, and the one for
-Firefox has, for every colour glyph, a paint graph and the same plain layers.
+"""The font every browser loads has, for every colour glyph, a paint graph and
+the same plain layers, and the copy for WebKit has a version 0 colour table.
 
-iOS fills each glyph of a version 1 table solid; without the graphs Firefox
-takes gigabytes to draw a glyph. Run `uv run -m fontc.build` first.
+Without the graphs Firefox takes gigabytes to draw a glyph; with them iOS fills
+it solid. Run `uv run -m fontc.build` first.
 """
 import pytest
 from fontTools.ttLib import TTFont
@@ -32,11 +32,11 @@ def plain_layers(table):
 
 @pytest.mark.parametrize("path", (FONT, FONT_LR, *FLOW_FONTS.values(), SEQ_FONT), ids=lambda path: path.stem)
 def test_colour_tables(path):
+    webkit = TTFont(path.with_name(f"{path.stem}-webkit.woff2"))["COLR"]
+    assert webkit.version == 0
+    layers = {name: [(layer.name, layer.colorID) for layer in parts] for name, parts in webkit.ColorLayers.items()}
     for file in (path, path.with_suffix(".woff2")):
-        table = TTFont(file)["COLR"]
-        assert table.version == 0, file.name
-    plain = {name: [(layer.name, layer.colorID) for layer in layers] for name, layers in table.ColorLayers.items()}
-    firefox = TTFont(path.with_name(f"{path.stem}-colr1.woff2"))["COLR"].table
-    graphs = {base.BaseGlyph: graph_layers(firefox, base.Paint)
-              for base in firefox.BaseGlyphList.BaseGlyphPaintRecord}
-    assert plain and graphs == plain_layers(firefox) == plain
+        table = TTFont(file)["COLR"].table
+        graphs = {base.BaseGlyph: graph_layers(table, base.Paint)
+                  for base in table.BaseGlyphList.BaseGlyphPaintRecord}
+        assert layers and graphs == plain_layers(table) == layers, file.name

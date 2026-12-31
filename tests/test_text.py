@@ -170,10 +170,14 @@ def test_pasted_text_looks_like_the_preview(browser, playground, tmp_path, examp
     for button in ("#copy", "#style"):
         page.click(button)
         copied[button] = page.evaluate("navigator.clipboard.readText()")
-    with page.expect_download() as download:
-        page.click("#download")
+    with page.expect_download(predicate=lambda made: made.suggested_filename.endswith("-webkit.woff2")) as copy:
+        with page.expect_download(predicate=lambda made: not made.suggested_filename.endswith("-webkit.woff2")) as download:
+            page.click("#download")
     font = download.value.suggested_filename
     download.value.save_as(tmp_path / font)
+    assert copy.value.suggested_filename == font.replace(".woff2", "-webkit.woff2")
+    assert f'url("{cdn()}{copy.value.suggested_filename}")' in copied["#style"]
+    copy.value.save_as(tmp_path / copy.value.suggested_filename)
     # Published fonts are named by their CDN URL: the pasted page takes the file beside it instead.
     assert f'url("{cdn()}{font}")' in copied["#style"]
     copied["#style"] = copied["#style"].replace(cdn(), "")
