@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/8bu/diagram.tff/compare/v0.2.0...v0.2.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* name the font file the playground really loads ([e7418d1](https://github.com/8bu/diagram.tff/commit/e7418d1a8566790798adf71d0147063bebcb682c))
+
 ## [0.2.0](https://github.com/8bu/diagram.tff/compare/v0.1.0...v0.2.0) (2026-12-31)
 
 
